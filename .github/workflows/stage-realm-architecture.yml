@@ -1,0 +1,38 @@
+name: Verify and stage realm architecture
+on:
+  push:
+    branches: [staging/realm-architecture]
+    paths: ['.staging/realm.patch']
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Apply exact verified changes
+        run: |
+          set -euo pipefail
+          test "$(git hash-object 'AGENTS.md')" = '663ed2c5fb85101a865cb42120f674d4ce440b6f'
+          test "$(git hash-object 'Avalon-VR.html')" = 'a8755e4452de0633db155f3b416fbbcbe9aa0871'
+          test "$(git hash-object 'README.md')" = 'b156edcb8e946edea5b0eb60370ac1750b33136e'
+          test "$(git hash-object 'index.html')" = '59e08e588f5d3d6f1d304ea6b87548ddd7b3a18a'
+          test "$(git hash-object 'roadmap.html')" = '846fd00f7833b7c24d43e8d7a2a7bb62ee5915b1'
+          test ! -e 'tests/realm-architecture-regression.cjs'
+          git apply --check --unidiff-zero .staging/realm.patch
+          git apply --unidiff-zero .staging/realm.patch
+          test "$(git hash-object 'AGENTS.md')" = '8a471f2df9eb98274283e98c6d2c80ea07a04de7'
+          test "$(git hash-object 'Avalon-VR.html')" = 'e17cf051f84f20617964565daec8c22d8e70aa5e'
+          test "$(git hash-object 'README.md')" = '465e48f2b49476902ce277419e0b5f0652b8e983'
+          test "$(git hash-object 'index.html')" = 'a4c1c7a1e492e2b175408f7160b384b3f331bd83'
+          test "$(git hash-object 'roadmap.html')" = '70363b229ecaea6e33e8627f432adc88f5e4fd01'
+          test "$(git hash-object 'tests/realm-architecture-regression.cjs')" = '913d62eeeacb134fb6539e6747eaeb8a22ef0306'
+          node tests/guardian-regression.cjs
+          node tests/vr-comfort-regression.cjs
+          node tests/realm-architecture-regression.cjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add 'AGENTS.md' 'Avalon-VR.html' 'README.md' 'index.html' 'roadmap.html' 'tests/realm-architecture-regression.cjs'
+          git rm .staging/realm.patch
+          git commit -m "Stage verified realm architecture update"
+          git push origin HEAD:staging/realm-architecture
