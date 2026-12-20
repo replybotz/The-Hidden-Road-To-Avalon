@@ -141,8 +141,8 @@ article{container-type:size}aside{z-index:3}#pad button{font-family:system-ui}
 </style>
 <style>#howPlay{width:min(94vw,620px);max-height:90dvh;overflow:auto;background:#102326;color:#f6e6bf;border:1px solid #b89457;border-radius:12px;padding:18px;line-height:1.5;text-align:left}#howPlay::backdrop{background:#020608df}#howPlay h2{margin:0 0 12px}#howPlay p{font:15px/1.5 system-ui;text-align:left;margin:10px 0}#howPlay .helpTabs{display:flex;gap:8px;flex-wrap:wrap}#howPlay button{min-height:44px;padding:6px 12px}#howPlay [aria-selected=true]{background:#37645e;color:white}#howPlay [hidden],#otherMode[hidden]{display:none!important}#otherMode{display:inline-block;margin:6px;padding:10px 16px;background:#173e40;color:#ffe5ad;border:1px solid #b89457;border-radius:5px;text-decoration:none}header nav{flex-wrap:wrap}#howButton{font-size:12px;white-space:nowrap}</style><style>#roadmapLink{display:table;margin:9px auto 0;padding:8px 12px;color:#f0d49c;font:14px/1.25 Georgia,serif;text-underline-offset:3px;border:1px solid #b894575c;border-radius:5px;background:#122327}#roadmapLink:hover,#roadmapLink:focus-visible{background:#294b48;color:#ffe9b4}#roadmapLink:focus-visible{outline:2px solid #ffe4ae;outline-offset:3px}</style><main><header><b>THE HIDDEN ROAD TO AVALON</b><nav><button id="howButton">How to play</button><button id="zoom" aria-label="Toggle map">Map</button><button id="audio" aria-label="Sound settings" title="Sound settings">♫</button><button id="pause" aria-label="Pause or resume">Pause</button><button id="full">⛶ Fullscreen</button></nav></header>
 <section><span><small>LEVEL</small><span id="floor"></span></span><span><small>LIVES</small><span id="lives"></span></span><span><small>GOLD</small><span id="coins"></span></span><span><small>KEY</small><span id="brass"></span></span><span><small>BEST</small><span id="record"></span></span></section>
-<output id="route"></output><article><canvas aria-label="Dungeon. Swipe to move."></canvas><canvas id="radar" width="760" height="520" aria-label="Route map"></canvas><div hidden id="danger"></div><div id="magic"></div><button id="spells">Spells</button><div id="aim"></div><div id="exits"></div><aside><div><div id="scene"></div><small id="tag" hidden></small><h1 id="heading">The Hidden Road to Avalon</h1><p id="copy">Take the gold, find the key and reach the gate. Avoid spikes and guardians.<br><br>Choose Flat or VR. In VR, play seated. Left stick moves, right stick turns. X map · Y scrolls · B pause · A select.</p><button id="vr" disabled style="background:#ffda90;color:#142023;margin:6px">Checking VR…</button><button disabled id="enter">Play Flat</button><button id="vrSettings">Settings</button><button id="mainHow" type="button">How to Play</button><a id="roadmapLink" href="roadmap.html" target="_blank" rel="noopener">Development roadmap ↗</a><p id="vrAvailability" role="status" style="font-size:.85em"></p><button id="vrQuit" hidden>Main menu</button><button id="readBook" hidden>Adventurer’s Journal</button><div id="portraits" hidden></div><p style="font-size:.8em">Game code © 2026 Wolf Bishop · <a href="LICENSE" target="_blank" rel="noopener" style="color:inherit">GNU AGPL-3.0-or-later</a> · <a href="index.html" download style="color:inherit">Source HTML</a><br>Music: Ode To Taranis by Wolf Bishop (separate rights). <a href="THIRD-PARTY-NOTICES.txt" style="color:inherit">Credits and notices</a>.</p><a id="otherMode" hidden href="index.html">Play Flat</a></div></aside></article>
-<footer role="status"></footer><div id="pad"><button aria-label="Turn left">↶</button><button aria-label="Up">↑</button><button aria-label="Down">↓</button><button aria-label="Turn right">↷</button></div><dialog id="mix" aria-labelledby="mix-title"><h2 id="mix-title">Sound</h2><p id="mixhelp">Use headphones to hear which way a guardian is moving. The stereo test plays left, then right.</p><section><label>Effects & guardians<output id="value-effects"></output><input aria-label="Effects & guardians" type="range" min="0" max="100" id="slider-effects"></label><label>Dungeon ambience<output id="value-ambient"></output><input aria-label="Dungeon ambience" type="range" min="0" max="100" id="slider-ambient"></label><label>Ode To Taranis — Wolf Bishop<output id="value-music"></output><input aria-label="Ode To Taranis — Wolf Bishop" type="range" min="0" max="100" id="slider-music"></label><label>Heartbeat<output id="value-pulse"></output><input aria-label="Heartbeat" type="range" min="0" max="100" id="slider-pulse"></label></section><div><button id="mute">Mute all</button><button id="try">Stereo test</button><button id="done">Done</button></div></dialog></main><dialog id="howPlay" aria-labelledby="helpTitle"><h2 id="helpTitle">How to play</h2><div class="helpTabs" role="tablist"><button type="button" role="tab" id="flatHelpTab" aria-controls="flatHelp">Flat mode</button><button type="button" role="tab" id="vrHelpTab" aria-controls="vrHelp">VR mode</button></div><div id="flatHelp" role="tabpanel" aria-labelledby="flatHelpTab"><p><b>Desktop:</b> W / Up moves forward, S / Down moves backward, A / Left turns left, D / Right turns right. M toggles the map.</p><p><b>Mobile:</b> Swipe up/down to walk, left/right to turn. Hold a swipe or use the directional buttons. Release to stop.</p><p>Use Pause, Map, Spells, and Fullscreen as needed.</p></div><div id="vrHelp" role="tabpanel" aria-labelledby="vrHelpTab" hidden><p>Open the VR edition in Quest Browser over HTTPS and select Play VR.</p><p>Look around naturally. Left thumbstick moves forward/back; right thumbstick turns. X toggles the map, Y opens spells, A or right trigger selects, B pauses or goes back.</p><p>In the pause menu, use the left stick to select Settings or Quit to main menu, then A to confirm. Choose snap or smooth movement and turning in Settings. Snap is recommended if you experience motion sickness.</p></div><h3>Survival tips</h3><p>Study the maze for as long as you like. Guardians awaken on your first step. Find the key (K), then reach the gate (G). Avoid spikes (×) and guardians. You have three lives across ten levels.</p><p>Collect gold and scrolls; trade gold between levels for defensive magic. Carry up to three scrolls. Use headphones to hear nearby threats. Darkness begins on level six. Reach Avalon to recover Excalibur.</p><button id="closeHow" type="button">Close</button></dialog><dialog id="arsenal" aria-labelledby="dtitle"><div id="stall">
+<output id="route"></output><article><canvas aria-label="Dungeon. Swipe to move."></canvas><canvas id="radar" width="760" height="520" aria-label="Route map"></canvas><div hidden id="danger" role="status" aria-live="polite"></div><div id="magic"></div><button id="spells">Spells</button><div id="aim"></div><div id="exits"></div><aside><div><div id="scene"></div><small id="tag" hidden></small><h1 id="heading">The Hidden Road to Avalon</h1><p id="copy">Take the gold, find the key and reach the gate. Avoid spikes and guardians.<br><br>Choose Flat or VR. In VR, play seated. Left stick moves, right stick turns. X map · Y scrolls · B pause · A select.</p><button id="vr" disabled style="background:#ffda90;color:#142023;margin:6px">Checking VR…</button><button disabled id="enter">Play Flat</button><button id="vrSettings">Settings</button><button id="mainHow" type="button">How to Play</button><a id="roadmapLink" href="roadmap.html" target="_blank" rel="noopener">Development roadmap ↗</a><p id="vrAvailability" role="status" style="font-size:.85em"></p><button id="vrQuit" hidden>Main menu</button><button id="readBook" hidden>Adventurer’s Journal</button><div id="portraits" hidden></div><p style="font-size:.8em">Game code © 2026 Wolf Bishop · <a href="LICENSE" target="_blank" rel="noopener" style="color:inherit">GNU AGPL-3.0-or-later</a> · <a href="index.html" download style="color:inherit">Source HTML</a><br>Music: Ode To Taranis by Wolf Bishop (separate rights). <a href="THIRD-PARTY-NOTICES.txt" style="color:inherit">Credits and notices</a>.</p><a id="otherMode" hidden href="index.html">Play Flat</a></div></aside></article>
+<footer role="status"></footer><div id="pad"><button aria-label="Turn left">↶</button><button aria-label="Up">↑</button><button aria-label="Down">↓</button><button aria-label="Turn right">↷</button></div><dialog id="mix" aria-labelledby="mix-title"><h2 id="mix-title">Sound</h2><p id="mixhelp">Use headphones to hear which way a guardian is moving. The stereo test plays left, then right.</p><section><label>Effects & guardians<output id="value-effects"></output><input aria-label="Effects & guardians" type="range" min="0" max="100" id="slider-effects"></label><label>Dungeon ambience<output id="value-ambient"></output><input aria-label="Dungeon ambience" type="range" min="0" max="100" id="slider-ambient"></label><label>Ode To Taranis — Wolf Bishop<output id="value-music"></output><input aria-label="Ode To Taranis — Wolf Bishop" type="range" min="0" max="100" id="slider-music"></label><label>Heartbeat<output id="value-pulse"></output><input aria-label="Heartbeat" type="range" min="0" max="100" id="slider-pulse"></label></section><div><button id="mute">Mute all</button><button id="try">Stereo test</button><button id="done">Done</button></div></dialog></main><dialog id="howPlay" aria-labelledby="helpTitle"><h2 id="helpTitle">How to play</h2><div class="helpTabs" role="tablist"><button type="button" role="tab" id="flatHelpTab" aria-controls="flatHelp">Flat mode</button><button type="button" role="tab" id="vrHelpTab" aria-controls="vrHelp">VR mode</button></div><div id="flatHelp" role="tabpanel" aria-labelledby="flatHelpTab"><p><b>Desktop:</b> W / Up moves forward, S / Down moves backward, A / Left turns left, D / Right turns right. M toggles the map.</p><p><b>Mobile:</b> Swipe up/down to walk, left/right to turn. Hold a swipe or use the directional buttons. Release to stop.</p><p>Use Pause, Map, Spells, and Fullscreen as needed.</p><p>Watch a guardian’s warning and the gold rings on the map: break its line of sight, sidestep a charge, or leave its territory. Guardians remain dangerous to touch even while recovering.</p></div><div id="vrHelp" role="tabpanel" aria-labelledby="vrHelpTab" hidden><p>Open the VR edition in Quest Browser over HTTPS and select Play VR.</p><p>Look around naturally. Left thumbstick moves forward/back; right thumbstick turns. X toggles the map, Y opens spells, A or right trigger selects, B pauses or goes back.</p><p>Creature warnings appear on the headset HUD and a gold ring marks an alerted guardian on the map. Turn a corner or move away from a warned attack.</p><p>In the pause menu, use the left stick to select Settings or Quit to main menu, then A to confirm. Choose snap or smooth movement and turning in Settings. Snap is recommended if you experience motion sickness.</p></div><h3>Survival tips</h3><p>Study the maze for as long as you like. Guardians awaken on your first step. Find the key (K), then reach the gate (G). Avoid spikes (×) and guardians. You have three lives across ten levels.</p><p>Collect gold and scrolls; trade gold between levels for defensive magic. Carry up to three scrolls. Use headphones to hear nearby threats. Darkness begins on level six. Reach Avalon to recover Excalibur.</p><button id="closeHow" type="button">Close</button></dialog><dialog id="arsenal" aria-labelledby="dtitle"><div id="stall">
 <div id="merchant"></div><div id="trade"><div id="dtitle"></div><div id="balance"></div>
 <div id="stock"></div><div id="receipt" role="status"></div><button id="leave"></button></div></div></dialog>
 <dialog id="book" aria-labelledby="bookName">
@@ -442,8 +442,8 @@ let historyMap={};
 try{historyMap=JSON.parse(localStorage.vr_avalonPlaces3||'{}')||{}}catch{}
 // traps, guardian step ms, pursuit radius, chase probability, hunters
 const pacing=[
- [2,1180,4,.36,1],
- [3,1060,5,.40,1],
+ [2,1280,4,.34,1],
+ [3,1130,5,.38,1],
  [4,970,6,.44,2],
  [5,900,7,.48,2],
  [6,840,8,.52,2],
@@ -474,7 +474,7 @@ function rotateStep(sign){
  turn={from,to:heading*Math.PI/2,elapsed:0}
 }
 
-function study(){ $('footer').textContent=radar.classList.contains('big')?'K  Key   ·   G  Gate   ·   ×  Spikes   ·   Red  Guardians':'Turn freely. Step to wake the guardians.' }
+function study(){ $('footer').textContent=radar.classList.contains('big')?'K  Key · G  Gate · × Spikes · Red guardian · Gold ring warns':'Turn freely. Step to wake the guardians.' }
 function toggleMap(){held=null;queued=null;let big=radar.classList.toggle('big');$('#zoom').textContent=big?'Close':'Map'}
 function mapView(){
  const c=ink;c.clearRect(0,0,760,520);c.save();c.scale(40,40);
@@ -487,21 +487,24 @@ function mapView(){
   if(pits.has(i)){c.fillStyle='#ff885b';c.font='bold .89px sans-serif';c.fillText('×',u+.13,v+.82)}
   if(i===gate||i===key){c.fillStyle=i===key?'#ffdf44':'#6ae2ff';c.font='bold .86px sans-serif';c.fillText(i===key?'K':'G',u+.14,v+.81)}
  }
- for(let m of foes){let [u,v]=xy(m.i,m.leg);c.beginPath();c.fillStyle='#ff4351';c.arc(u/60,v/60,.34,0,7);c.fill()}
+ for(let m of foes){let [u,v]=xy(m.i,m.leg);c.beginPath();c.fillStyle='#ff4351';c.arc(u/60,v/60,.34,0,7);c.fill();if(m.warn&&m.warn.until>clock){c.strokeStyle='#ffdf88';c.lineWidth=.09;c.beginPath();c.arc(u/60,v/60,.47,0,Math.PI*2);c.stroke()}}
  c.translate(x,y);c.rotate(immersive?Math.atan2(xr.camera.getForwardRay().direction.x,xr.camera.getForwardRay().direction.z):yaw);c.fillStyle='#67ffcf';c.beginPath();c.moveTo(0,-.61);c.lineTo(.47,.45);c.lineTo(0,.26);c.lineTo(-.47,.45);c.closePath();c.fill();c.restore()
 }
 const fieldNotes=[
- 'The white hound lowers its nose to follow your recent steps. Double back through another passage.',
- 'Cath Palug falls silent and crouches before a short pounce. Turn a corner when it coils.',
- 'The red dragon raises its wings near treasure. It must leave its post between patrols.',
- 'The Afanc sinks into blue pools. Watch for ripples and step away when it surfaces.',
- 'The boar paws the ground before charging. Turn into a side passage. It cannot turn mid-charge.'
+ 'The white hound follows fresh footprints rather than seeing through stone. Loop away and let your scent fade.',
+ 'Cath Palug stalks from cover and crouches before a straight pounce. Break its line of sight and turn a corner.',
+ 'The red dragon patrols between gold caches. Its wing flare warns that you have entered its territory; slip away while it is occupied.',
+ 'The Afanc hides in rippling pools. When it surfaces, it commits to one direction. Step aside and use its recovery.',
+ 'Twrch Trwyth paws the ground before charging down a straight passage. Turn into a side passage; it cannot steer mid-charge.'
 ];
 let scent=[],water=new Set(),ripples=[],alertUntil=0;
+const committedStates=new Set(['coil','pounce','windup','charge','rise','lunge','guardThreat']);
 function resetMinds(){
  scent=[];water=new Set();alertUntil=0;
+ $('#danger').hidden=true;$('#danger').textContent='';
  for(let m of foes){
-  Object.assign(m,{home:m.i,state:'patrol',next:0,cool:0,burst:0,aim:0});
+  Object.assign(m,{home:m.i,state:'patrol',next:0,cool:0,burst:0,aim:0,prev:undefined,line:0,
+   recent:[],lastSeen:null,seenUntil:0,sniffed:-1,post:null,postUntil:0,locked:null,warn:null,stalkUntil:0,territory:0,poolCheck:0});
   if(m.type===3){
    let dist=paths(m.i);
    for(let [i,d] of dist)if(d<=1&&!pits.has(i)&&!loot.has(i)&&i!==key&&i!==gate)water.add(i)
@@ -516,77 +519,160 @@ function straight(a,b){
  for(let i=a+d;i!==b;i+=d)if(!free.has(i)||i===gate)return 0;
  return d
 }
-function warning(m,label,ms){meet(m);
- alertUntil=clock+ms;let el=$('#danger');el.textContent=label;el.hidden=false;
- if(mix&&!prefs.muted){let v=mix.voices[foes.indexOf(m)];call(v,m.type);v.next=ac.currentTime+1.55}
+function guardianDistance(a,b){return Math.abs(a%19-b%19)+Math.abs(Math.floor(a/19)-Math.floor(b/19))}
+function refreshGuardianWarning(){
+ let active=foes.filter(m=>m.warn&&m.warn.until>clock)
+  .sort((a,b)=>b.warn.priority-a.warn.priority||guardianDistance(a.i,hero)-guardianDistance(b.i,hero));
+ let lead=active[0],el=$('#danger');
+ alertUntil=lead?lead.warn.until:0;
+ if(lead){
+  const label=lead.warn.label;
+  if(el.textContent!==label)el.textContent=label;
+  el.hidden=false
+ }else if(!el.hidden)el.hidden=true
+}
+function warning(m,label,ms,priority=2){
+ meet(m);m.warn={label,until:clock+ms,priority};refreshGuardianWarning();
+ if(mix&&!prefs.muted){let v=mix.voices[foes.indexOf(m)];if(v){call(v,m.type);v.next=ac.currentTime+1.55}}
+}
+function clearGuardianIntent(m){
+ m.burst=0;m.line=0;m.locked=null;m.territory=0;m.lastSeen=null;m.seenUntil=0;m.warn=null;
+ m.state='patrol';m.next=clock
 }
 function decide(m){
- const speed=pacingNow[1],radius=pacingNow[2],range=paths(hero),d=range.get(m.i);
+ const speed=pacingNow[1],radius=pacingNow[2],range=paths(hero,new Set([gate])),d=range.get(m.i)??Infinity;
  const open=adjacent(m.i).filter(i=>i!==gate&&!foes.some(o=>o!==m&&(o.i===i||o.leg?.to===i)));
- let choices=open.filter(i=>i!==m.prev);if(!choices.length)choices=open;
+ const alternatives=open.filter(i=>i!==m.prev),choices=alternatives.length?alternatives:open;
  const pick=a=>a[Math.floor(random()*a.length)];
- function toward(i,options=choices){
-  let costs=paths(i,new Set([gate]));
-  return options.reduce((b,j)=>costs.get(j)<costs.get(b)?j:b)
+ const line=straight(m.i,hero),visible=!!line&&d<=radius+2;
+ const activeHunter=foes.indexOf(m)<pacingNow[4],early=level<=2;
+ const attackLimit=level<=4?1:2;
+ const specialAllowed=foes.filter(o=>o!==m&&committedStates.has(o.state)).length<attackLimit;
+ const windup=Math.max(850,1450-(level-1)*57);
+ function toward(target,options=open){
+  if(target===null||target===undefined||!options.length)return null;
+  let costs=paths(target,new Set([gate])),valid=options.filter(i=>costs.has(i));
+  if(!valid.length)return null;
+  return valid.reduce((a,b)=>costs.get(b)<costs.get(a)?b:a)
+ }
+ function patrol(options=choices){
+  if(!options.length)return null;
+  let unseen=options.filter(i=>!m.recent.includes(i));
+  if(unseen.length)return pick(unseen);
+  return options.reduce((a,b)=>m.recent.lastIndexOf(b)<m.recent.lastIndexOf(a)?b:a)
  }
  function move(i,name,ms=speed){
-  m.state=name;m.aim=i;m.leg={to:i,elapsed:0,ms};m.next=clock+ms
+  if(!open.includes(i))return idle('wait',240);
+  m.recent.push(m.i);if(m.recent.length>7)m.recent.shift();
+  m.state=name;m.aim=i;m.leg={to:i,elapsed:0,ms:Math.round(ms)};m.next=clock+m.leg.ms
  }
- function idle(name,ms){m.state=name;m.next=clock+ms}
- function recover(){m.burst=0;m.cool=clock+4200;idle('recover',speed*1.17)}
+ function idle(name,ms){m.state=name;m.next=clock+Math.round(ms)}
+ function recover(ms=Math.max(900,1400-(level-1)*48)){
+  m.burst=0;m.locked=null;m.line=0;m.territory=0;m.warn=null;
+  m.cool=clock+Math.max(3000,5400-(level-1)*190);
+  refreshGuardianWarning();return idle('recover',ms)
+ }
+ function strike(i,name,ms,label){
+  if(!open.includes(i))return recover();
+  m.warn={label,until:clock+ms,priority:3};refreshGuardianWarning();return move(i,name,ms)
+ }
+ // Spell overrides also cancel stored attack targets, so an old warning can never fire later.
  if(spell===0||spell===1&&d<=5){
+  clearGuardianIntent(m);
   if(!open.length)return idle('wait',200);
-  let dest=spell===0?pick(choices):open.reduce((a,b)=>range.get(a)>range.get(b)?a:b);
-  return move(dest,'patrol',spell===0?speed:360)
+  let dest=spell===0?patrol():open.reduce((a,b)=>(range.get(a)??Infinity)>(range.get(b)??Infinity)?a:b);
+  return move(dest,spell===0?'patrol':'flee',spell===0?speed:360)
  }
- if(m.burst){
-  let n=m.i+m.line;
-  if(!open.includes(n))return recover();
-  m.burst--;return move(n,m.type===4?'charge':'pounce',m.type===4?245:300)
+ // A committed attack never changes path in response to later player movement.
+ if(m.state==='coil'||m.state==='windup'||m.state==='pounce'||m.state==='charge'){
+  if(!m.burst)return recover();
+  const dest=m.i+m.line;
+  m.burst--;
+  return strike(dest,m.type===4?'charge':'pounce',m.type===4?285:330,m.type===4?'Boar charging · Take a side passage':'Cath Palug pounces · Turn a corner')
  }
- if(m.state==='charge'||m.state==='pounce')return recover();
+ if(m.state==='rise'){
+  return strike(m.locked,'lunge',early?520:440,'Afanc lunges · Step aside')
+ }
+ if(m.state==='lunge')return recover();
+ if(m.state==='guardThreat'){
+  m.territory=visible?2:0;m.warn=null;
+  if(m.territory&&open.length){m.territory--;return move(toward(hero),'defend',speed*.95)}
+  return recover()
+ }
+ if(m.state==='defend'){
+  if(m.territory>0&&visible&&d<=4&&m.post!=null&&(paths(m.post).get(hero)??Infinity)<=3&&open.length){m.territory--;return move(toward(hero),'defend',speed)}
+  return recover()
+ }
  if(!open.length)return idle('wait',240);
- let line=straight(m.i,hero);
- let hunting=foes.indexOf(m)<pacingNow[4],chance=pacingNow[3];
+ // Everyone begins patrolling immediately on the player's first step; no ambush is armed at spawn.
+ if(m.prev===undefined)return move(patrol(),'patrol');
+ if(visible&&activeHunter){m.lastSeen=hero;m.seenUntil=clock+(early?1600:2800)}
+ if(m.lastSeen===m.i||clock>m.seenUntil){m.lastSeen=null;m.seenUntil=0}
+
  if(m.type===0){
-  let prints=scent.filter(p=>clock-p.at<8500&&p.i!==m.i&&p.at>(m.sniffed??-1));
-  let fork=prints.reverse().find(p=>open.includes(p.i));
-  if(fork){m.sniffed=fork.at;return move(fork.i,'track',speed*.94)}
-  let fresh=prints.find(p=>paths(m.i).get(p.i)<=Math.min(6,radius));
-  if(fresh&&random()<chance+.17)return move(toward(fresh.i),'track');
+  // Follow a real breadcrumb trail, not the player's unseen position. Cut off old or visited scent.
+  const ttl=early?4800:Math.min(8000,5200+(level-2)*350),from=paths(m.i,new Set([gate]));
+  const trace=scent.filter(p=>clock-p.at<=ttl&&p.at>m.sniffed&&p.i!==m.i&&(from.get(p.i)??Infinity)<=radius+2).slice().reverse();
+  let target=trace.find(p=>open.includes(p.i))||trace[0];
+  if(target){let dest=toward(target.i);if(dest!==null){
+   if(dest===target.i)m.sniffed=target.at;
+   return move(dest,'track',speed*(early?1.0:.94))
+  }}
+  if(visible&&activeHunter&&d<=radius)return move(toward(hero),'track',speed)
  }else if(m.type===1){
-  if(line&&d<=3&&clock>=m.cool&&m.prev!==undefined){
-   m.line=line;m.burst=Math.min(d,level<4?1:2);m.aim=m.i+line;
-   let ms=level<=2?1140:850;
-   warning(m,'Cath Palug crouches · Move aside',ms);return idle('coil',ms)
+  if(visible&&d<=Math.min(4,level<4?3:4)&&clock>=m.cool&&specialAllowed){
+   m.line=line;m.burst=Math.min(d,level<=3?1:2);m.aim=m.i+line;
+   warning(m,'Cath Palug crouches · Turn a corner',windup);return idle('coil',windup)
   }
-  if(d<=radius+2&&random()<.5){
-   let side=choices.filter(i=>!straight(i,hero)&&i!==hero);
-   if(side.length)return move(toward(hero,side),'stalk',speed*1.09)
+  // After spotting the player, stalk through cover briefly, then search the last visible tile.
+  if(visible&&d<=radius&&clock>=m.cool){
+   m.stalkUntil=clock+(early?1500:2600);m.lastSeen=hero;m.seenUntil=m.stalkUntil;
+   let covered=choices.filter(i=>i!==hero&&!straight(i,hero));
+   let dest=toward(hero,covered);if(dest!==null)return move(dest,'stalk',speed*1.12)
   }
+  if(m.lastSeen!=null&&clock<m.stalkUntil&&activeHunter)return move(toward(m.lastSeen),'stalk',speed*1.16)
  }else if(m.type===2){
-  let costs=paths(m.i),treasure=[...loot].filter(n=>costs.get(n)<=7);
-  if(!treasure.length)treasure=[m.home];
-  if(!treasure.includes(m.post)||costs.get(m.post)<=1){
-   let others=treasure.filter(n=>n!==m.post&&costs.get(n)>1);
-   m.post=others.length?pick(others):m.home
+  // Rotate among gold caches, never camp the key, and defend a small visible territory only.
+  const costs=paths(m.i,new Set([gate]));
+  const nearby=[...loot].filter(i=>i!==key&&costs.has(i)&&costs.get(i)<=8);
+  if(!nearby.length){m.post=null;return move(patrol(),'patrol',speed*1.08)}
+  if(m.post===null||(!loot.has(m.post)&&m.post!==m.home)||clock>=m.postUntil){
+   const posts=nearby.filter(i=>i!==m.post&&i!==m.i);
+   m.post=posts.length?pick(posts):nearby.find(i=>i!==m.i)??m.home;
+   m.postUntil=clock+Math.max(2900,6200-(level-1)*200)
   }
-  if(random()<.68&&m.post!==m.i)return move(toward(m.post),'guard',speed*1.05)
+  if(m.post!==null&&visible&&d<=3&&(paths(m.post).get(hero)??Infinity)<=2&&clock>=m.cool&&specialAllowed){
+   m.aim=hero;warning(m,'Dragon flares its wings · Leave the gold',windup,1);return idle('guardThreat',windup)
+  }
+  if(m.i===m.post){
+   m.postUntil=clock;return idle('guard',early?1150:850)
+  }
+  let dest=toward(m.post);
+  if(dest!==null&&dest!==hero)return move(dest,'guard',speed*1.13)
  }else if(m.type===3){
-  if(m.state==='submerged'&&d<=3){
-   m.aim=toward(hero,open);warning(m,'The Afanc surfaces · Back away',800);return idle('rise',800)
+  if(m.state==='submerged'){
+   if(d<=3&&specialAllowed&&clock>=m.cool){
+    const dest=toward(hero);
+    if(dest!==null){m.locked=dest;m.aim=dest;warning(m,'Afanc surfaces · Step away from the pool',windup);return idle('rise',windup)}
+   }
+   return recover(750)
   }
-  if(m.state==='rise'){m.cool=clock+4400;return move(toward(hero,open),'lunge',460)}
-  if(water.has(m.i)&&clock>=m.cool&&m.prev!==undefined&&m.state!=='submerged'){
-   m.cool=clock+4800;return idle('submerged',1500)
+  if(water.has(m.i)&&clock>=m.cool){
+   m.poolCheck=clock;return idle('submerged',Math.max(1300,2400-(level-1)*90))
   }
-  if(!water.has(m.i)&&d>3&&random()<.68)return move(toward(m.home),'swim');
- }else if(m.type===4&&line&&d<=6&&clock>=m.cool&&m.prev!==undefined){
-  m.line=line;m.aim=m.i+line;m.burst=5;
-  warning(m,'Boar charge · Take a side passage',1060);return idle('windup',1060)
+  if(!water.has(m.i)&&d>2){
+   let dest=toward(m.home);if(dest!==null&&dest!==hero)return move(dest,'swim',speed*1.08)
+  }
+ }else if(m.type===4&&visible&&d<=Math.min(6,level<=4?4:6)&&clock>=m.cool&&specialAllowed){
+  m.line=line;m.aim=m.i+line;m.burst=Math.min(d+1,level<=4?3:5);
+  warning(m,'Boar paws the ground · Take a side passage',windup);return idle('windup',windup)
  }
- let chase=hunting&&d<=radius&&random()<chance;
- move(chase?toward(hero):pick(choices),chase?'hunt':'patrol')
+ // Ordinary pursuit follows only recently seen positions. No global tracking through walls.
+ if(activeHunter&&m.lastSeen!==null&&m.type!==2&&m.type!==3){
+  let dest=toward(m.lastSeen);
+  if(dest!==null&&random()<pacingNow[3])return move(dest,'hunt',speed)
+ }
+ return move(patrol(),'patrol')
 }
 function animateGuardian(p,m,t,dt){
  let leg=m.leg,phase=leg?Math.PI*2*leg.elapsed/leg.ms:0;
@@ -611,9 +697,9 @@ function animateGuardian(p,m,t,dt){
   f.position.y=.32+.084*Math.max(0,s*Math.cos(phase))*(leg?1:0)
  });
  for(let wing of p.wings){
-  wing.rotation.z=-wing.side*(state==='guard'?1.04+.2*Math.sin(t*.008):.21+.09*Math.sin(t*.005))
+  wing.rotation.z=-wing.side*((state==='guard'||state==='guardThreat'||state==='defend')?1.04+.2*Math.sin(t*.008):.21+.09*Math.sin(t*.005))
  }
- p.halo.scaling.x=p.halo.scaling.z=low||state==='rise'?.91+.14*Math.sin(t*.025):.78;
+ p.halo.scaling.x=p.halo.scaling.z=low||state==='rise'||state==='guardThreat'?.91+.14*Math.sin(t*.025):.78;
 }
 
 function resetLife(){resetPower();
@@ -1087,7 +1173,7 @@ function render3D(t){
   if(j){if(spell!==4)animateGuardian(p,m,t,dt);sight(m,hx,hy,a/60,b/60,dx,dz,aspect)}
  }
  for(let [i,r] of ripples.entries())r.scaling.x=r.scaling.z=.55+.27*Math.sin(t*.004+i);
- $('#danger').hidden=t>=alertUntil;
+ refreshGuardianWarning();
  token.setEnabled(!!key);token.position.y=.75+.08*Math.sin(t*.004);token.rotation.y=yaw;token.rotation.x=-1.57;token.rotation.z=.65;
  door.setEnabled(!!key);
  for(let [i,p] of boxes)p.setEnabled(loot.has(i));
@@ -1142,8 +1228,8 @@ function advance(dt){
  if(started&&spell!==4)for(let m of foes)if(!m.leg&&clock>=m.next)decide(m);
  let [x,y]=xy(hero,walk);
  for(let m of foes){
-  if(spell===4){m.next+=dt;m.cool+=dt}
-  else if(started&&m.state==='submerged'&&clock<m.next&&Math.abs(m.i%19-hero%19)+Math.abs((m.i/19|0)-(hero/19|0))<=3)m.next=clock;
+  if(spell===4){m.next+=dt;m.cool+=dt;if(m.warn)m.warn.until+=dt;m.seenUntil+=dt;m.stalkUntil+=dt;m.postUntil+=dt}
+  else if(started&&m.state==='submerged'&&clock<m.next&&clock>=m.poolCheck){m.poolCheck=clock+96;if((paths(hero,new Set([gate])).get(m.i)??Infinity)<=3&&clock>=m.cool&&foes.filter(o=>o!==m&&committedStates.has(o.state)).length<(level<=4?1:2))m.next=clock;}
   if(spell!==4&&m.leg){m.leg.elapsed+=dt;if(m.leg.elapsed>=m.leg.ms){m.prev=m.i;m.i=m.leg.to;m.leg=null}}
   let [u,v]=xy(m.i,m.leg);
   if(spell!==0&&spell!==1&&(x-u)**2+(y-v)**2<38**2)return encounter(m)
@@ -1276,7 +1362,7 @@ function itinerary(){
 function collection(isBeast){
  let count=isBeast?5:10,mask=isBeast?ledger.seen:ledger.relics;
  let names=['Cŵn Annwn','Cath Palug','Red Dragon','Afanc','Twrch Trwyth'];
- let hints=['Its trail fades after a few seconds. Loop away from your old path.','It needs a clear line to pounce. Put stone between you.','Leave a chest behind as a distraction and take another corridor.','It lunges after the warning. Give the pool a wide berth.','It stops to recover after a charge. Use that pause to slip past.'];
+ let hints=['Break the trail with a detour; it cannot sense you through stone without fresh prints.','Its pounce cannot turn once warned. Retreat around a corner.','It rotates between caches and only defends nearby gold. Avoid its territory when its wings flare.','A surfaced Afanc lunges toward the direction it chose at the warning. Move off that route.','Its charge cannot turn and it must recover afterward. Never touch a recovering guardian.'];
  paper.innerHTML='<h2>'+(isBeast?'Guardians encountered':'Relics recovered')+' · '+(mask.toString(2).split('1').length-1)+' / '+count+'</h2><p>'+(isBeast?'Sightings reveal habits and ways to escape.':'Open a relic to read its story.')+'</p>';
  for(let i=0;i<count;i++){
   if(!(mask&(1<<i))){paper.insertAdjacentHTML('beforeend','<div class="sealed"><span>◇</span>'+(isBeast?'Unknown guardian':'Sealed · '+road[i+1][0])+'</div>');continue}
@@ -1346,7 +1432,7 @@ function fillStock(message){
     spell=k;remaining=seconds*1000;
     magic.style.boxShadow='inset 0 0 34px '+['#aa74ed','#fc6924','#55eacd','','#69bdff'][k];
     if(k===1){let dist=paths(hero);for(let m of foes){let l=m.leg;if(l&&dist.get(l.to)<dist.get(m.i)&&dist.get(l.to)<=5){let old=m.i;m.i=l.to;l.to=old;l.elapsed=l.ms-l.elapsed}}}
-    if(k===0||k===1){scent=[];alertUntil=0;for(let m of foes){m.burst=0;m.state='patrol';m.next=clock}}
+    if(k===0||k===1){scent=[];for(let m of foes)clearGuardianIntent(m);refreshGuardianWarning()}
    }
    spellStatus();leaveStall();note(name);chime('key')
   };
@@ -1644,7 +1730,7 @@ function loop(t){if(immersive&&xr.sessionManager.currentFrame)pads();
 
  let delta=Math.min(96,elapsed);while(delta>0&&mode==='play'){let step=Math.min(delta,8);advance(step);delta-=step}
   if(!started)study();
-  else if(t>until&&radar.classList.contains('big'))$('footer').textContent='K  Key   ·   G  Gate   ·   ×  Spikes   ·   Red  Guardians';
+  else if(t>until&&radar.classList.contains('big'))$('footer').textContent='K  Key · G  Gate · × Spikes · Red guardian · Gold ring warns';
   else if(t>until)$('footer').textContent=key?'Find the key. Avoid the beasts.':'Gate open. Escape or risk another chest.'
  }
  stamp=t;if(immersive||!film.open&&!book.open&&!arsenal.open){soundFrame();draw(clock)}
