@@ -1,0 +1,37 @@
+name: Verify and stage VR comfort update
+on:
+  push:
+    branches: [staging/vr-comfort]
+    paths: ['.staging/comfort.patch']
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Apply exact verified changes
+        run: |
+          set -euo pipefail
+          test "$(git hash-object 'AGENTS.md')" = '08f75cbefee022d633073798e320cdc3b9da3494'
+          test "$(git hash-object 'Avalon-VR.html')" = '4b8d5da390d0ac143d275ed9415adde380494202'
+          test "$(git hash-object 'README.md')" = 'cbd120d331ced488cbb18430c96c41be57482d1c'
+          test "$(git hash-object 'index.html')" = 'f41841fecaabc988d5468787a3735e039c2125c3'
+          test "$(git hash-object 'roadmap.html')" = '7b04c89cfd491cefa7003a34abb7acf38e2b434a'
+          test ! -e 'tests/vr-comfort-regression.cjs'
+          git apply --check --unidiff-zero .staging/comfort.patch
+          git apply --unidiff-zero .staging/comfort.patch
+          test "$(git hash-object 'AGENTS.md')" = '663ed2c5fb85101a865cb42120f674d4ce440b6f'
+          test "$(git hash-object 'Avalon-VR.html')" = 'a8755e4452de0633db155f3b416fbbcbe9aa0871'
+          test "$(git hash-object 'README.md')" = 'b156edcb8e946edea5b0eb60370ac1750b33136e'
+          test "$(git hash-object 'index.html')" = '59e08e588f5d3d6f1d304ea6b87548ddd7b3a18a'
+          test "$(git hash-object 'roadmap.html')" = '846fd00f7833b7c24d43e8d7a2a7bb62ee5915b1'
+          test "$(git hash-object 'tests/vr-comfort-regression.cjs')" = '0bfd85392abddd80d63969f8fe5fc3d785f62a6c'
+          node tests/guardian-regression.cjs
+          node tests/vr-comfort-regression.cjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add 'AGENTS.md' 'Avalon-VR.html' 'README.md' 'index.html' 'roadmap.html' 'tests/vr-comfort-regression.cjs'
+          git rm .staging/comfort.patch
+          git commit -m "Stage verified VR comfort update"
+          git push origin HEAD:staging/vr-comfort

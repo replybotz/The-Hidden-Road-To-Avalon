@@ -1,0 +1,514 @@
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -22 +22 @@
+-3. Run `node tests/guardian-regression.cjs` when touching gameplay or guardian logic. Verify both builds: syntax, start menu, keyboard/touch controls, settings, HUD, transitions, shops, lives, responsive layout and no new console errors; validate new behavior with targeted tests. Test WebXR on hardware when possible and explicitly distinguish real headset testing from software simulation.
++3. Run `node tests/guardian-regression.cjs` when touching gameplay or guardian logic. Run `node tests/vr-comfort-regression.cjs` when touching VR movement, tracking, or comfort preferences. Verify both builds: syntax, start menu, keyboard/touch controls, settings, HUD, transitions, shops, lives, responsive layout and no new console errors; validate new behavior with targeted tests. Test WebXR on hardware when possible and explicitly distinguish real headset testing from software simulation.
+--- a/Avalon-VR.html
++++ b/Avalon-VR.html
+@@ -145 +145 @@
+-<footer role="status"></footer><div id="pad"><button aria-label="Turn left">↶</button><button aria-label="Up">↑</button><button aria-label="Down">↓</button><button aria-label="Turn right">↷</button></div><dialog id="mix" aria-labelledby="mix-title"><h2 id="mix-title">Sound</h2><p id="mixhelp">Use headphones to hear which way a guardian is moving. The stereo test plays left, then right.</p><section><label>Effects & guardians<output id="value-effects"></output><input aria-label="Effects & guardians" type="range" min="0" max="100" id="slider-effects"></label><label>Dungeon ambience<output id="value-ambient"></output><input aria-label="Dungeon ambience" type="range" min="0" max="100" id="slider-ambient"></label><label>Ode To Taranis — Wolf Bishop<output id="value-music"></output><input aria-label="Ode To Taranis — Wolf Bishop" type="range" min="0" max="100" id="slider-music"></label><label>Heartbeat<output id="value-pulse"></output><input aria-label="Heartbeat" type="range" min="0" max="100" id="slider-pulse"></label></section><div><button id="mute">Mute all</button><button id="try">Stereo test</button><button id="done">Done</button></div></dialog></main><dialog id="howPlay" aria-labelledby="helpTitle"><h2 id="helpTitle">How to play</h2><div class="helpTabs" role="tablist"><button type="button" role="tab" id="flatHelpTab" aria-controls="flatHelp">Flat mode</button><button type="button" role="tab" id="vrHelpTab" aria-controls="vrHelp">VR mode</button></div><div id="flatHelp" role="tabpanel" aria-labelledby="flatHelpTab"><p><b>Desktop:</b> W / Up moves forward, S / Down moves backward, A / Left turns left, D / Right turns right. M toggles the map.</p><p><b>Mobile:</b> Swipe up/down to walk, left/right to turn. Hold a swipe or use the directional buttons. Release to stop.</p><p>Use Pause, Map, Spells, and Fullscreen as needed.</p><p>Watch a guardian’s warning and the gold rings on the map: break its line of sight, sidestep a charge, or leave its territory. Guardians remain dangerous to touch even while recovering.</p></div><div id="vrHelp" role="tabpanel" aria-labelledby="vrHelpTab" hidden><p>Open the VR edition in Quest Browser over HTTPS and select Play VR.</p><p>Look around naturally. Left thumbstick moves forward/back; right thumbstick turns. X toggles the map, Y opens spells, A or right trigger selects, B pauses or goes back.</p><p>Creature warnings appear on the headset HUD and a gold ring marks an alerted guardian on the map. Turn a corner or move away from a warned attack.</p><p>In the pause menu, use the left stick to select Settings or Quit to main menu, then A to confirm. Choose snap or smooth movement and turning in Settings. Snap is recommended if you experience motion sickness.</p></div><h3>Survival tips</h3><p>Study the maze for as long as you like. Guardians awaken on your first step. Find the key (K), then reach the gate (G). Avoid spikes (×) and guardians. You have three lives across ten levels.</p><p>Collect gold and scrolls; trade gold between levels for defensive magic. Carry up to three scrolls. Use headphones to hear nearby threats. Darkness begins on level six. Reach Avalon to recover Excalibur.</p><button id="closeHow" type="button">Close</button></dialog><dialog id="arsenal" aria-labelledby="dtitle"><div id="stall">
++<footer role="status"></footer><div id="pad"><button aria-label="Turn left">↶</button><button aria-label="Up">↑</button><button aria-label="Down">↓</button><button aria-label="Turn right">↷</button></div><dialog id="mix" aria-labelledby="mix-title"><h2 id="mix-title">Sound</h2><p id="mixhelp">Use headphones to hear which way a guardian is moving. The stereo test plays left, then right.</p><section><label>Effects & guardians<output id="value-effects"></output><input aria-label="Effects & guardians" type="range" min="0" max="100" id="slider-effects"></label><label>Dungeon ambience<output id="value-ambient"></output><input aria-label="Dungeon ambience" type="range" min="0" max="100" id="slider-ambient"></label><label>Ode To Taranis — Wolf Bishop<output id="value-music"></output><input aria-label="Ode To Taranis — Wolf Bishop" type="range" min="0" max="100" id="slider-music"></label><label>Heartbeat<output id="value-pulse"></output><input aria-label="Heartbeat" type="range" min="0" max="100" id="slider-pulse"></label></section><div><button id="mute">Mute all</button><button id="try">Stereo test</button><button id="done">Done</button></div></dialog></main><dialog id="howPlay" aria-labelledby="helpTitle"><h2 id="helpTitle">How to play</h2><div class="helpTabs" role="tablist"><button type="button" role="tab" id="flatHelpTab" aria-controls="flatHelp">Flat mode</button><button type="button" role="tab" id="vrHelpTab" aria-controls="vrHelp">VR mode</button></div><div id="flatHelp" role="tabpanel" aria-labelledby="flatHelpTab"><p><b>Desktop:</b> W / Up moves forward, S / Down moves backward, A / Left turns left, D / Right turns right. M toggles the map.</p><p><b>Mobile:</b> Swipe up/down to walk, left/right to turn. Hold a swipe or use the directional buttons. Release to stop.</p><p>Use Pause, Map, Spells, and Fullscreen as needed.</p><p>Watch a guardian’s warning and the gold rings on the map: break its line of sight, sidestep a charge, or leave its territory. Guardians remain dangerous to touch even while recovering.</p></div><div id="vrHelp" role="tabpanel" aria-labelledby="vrHelpTab" hidden><p>Open the VR edition in Quest Browser over HTTPS and select Play VR.</p><p>Look around naturally. Left thumbstick moves forward/back; right thumbstick turns. X toggles the map, Y opens spells, A or right trigger selects, B pauses or goes back.</p><p>Creature warnings appear on the headset HUD and a gold ring marks an alerted guardian on the map. Turn a corner or move away from a warned attack.</p><p>In the pause menu, use the left stick to select Settings or Quit to main menu, then A to confirm. Choose Comfortable, Balanced or Unrestricted in Settings, or customize movement pace, turn speed, snap angle, peripheral vignette and graphics. Comfortable uses snap movement and turning; Balanced keeps both smooth at gentler speeds. Stop playing if you feel unwell, and do not resume until symptoms have resolved.</p></div><h3>Survival tips</h3><p>Study the maze for as long as you like. Guardians awaken on your first step. Find the key (K), then reach the gate (G). Avoid spikes (×) and guardians. You have three lives across ten levels.</p><p>Collect gold and scrolls; trade gold between levels for defensive magic. Carry up to three scrolls. Use headphones to hear nearby threats. Darkness begins on level six. Reach Avalon to recover Excalibur.</p><button id="closeHow" type="button">Close</button></dialog><dialog id="arsenal" aria-labelledby="dtitle"><div id="stall">
+@@ -423 +423 @@
+-  let side=(dx*Math.cos(yaw)+dy*Math.sin(yaw))/r,front=(dx*Math.sin(yaw)-dy*Math.cos(yaw))/r;
++  let angle=immersive?vrFacing():yaw;let side=(dx*Math.cos(angle)+dy*Math.sin(angle))/r,front=(dx*Math.sin(angle)-dy*Math.cos(angle))/r;
+@@ -491 +491 @@
+- c.translate(x,y);c.rotate(immersive?Math.atan2(xr.camera.getForwardRay().direction.x,xr.camera.getForwardRay().direction.z):yaw);c.fillStyle='#67ffcf';c.beginPath();c.moveTo(0,-.61);c.lineTo(.47,.45);c.lineTo(0,.26);c.lineTo(-.47,.45);c.closePath();c.fill();c.restore()
++ c.translate(x,y);c.rotate(immersive?vrFacing():yaw);c.fillStyle='#67ffcf';c.beginPath();c.moveTo(0,-.61);c.lineTo(.47,.45);c.lineTo(0,.26);c.lineTo(-.47,.45);c.closePath();c.fill();c.restore()
+@@ -784 +784 @@
+-function modal(m,tag,h,p,btn){$("#readBook").hidden=m!=="paused";hush();clearInput();$('#portraits').hidden=m!="paused";$('#scene').hidden=true;mode=m;$('#vrQuit').hidden=m==='intro';menuChoice=0;$('aside').hidden=false;$('#tag').textContent=tag;$('#tag').hidden=m==='intro';$('#heading').textContent=h;$('#copy').textContent=p;$('#enter').textContent=btn;$('#enter').hidden=false;$('#otherMode').hidden=true;launch.hidden=m!=='intro'&&m!=='paused';if(m==='intro')$('#enter').textContent='Play Flat';$('#pause').textContent=m==='paused'?'Play':'Pause'}
++function modal(m,tag,h,p,btn){resetVRMotion();$("#readBook").hidden=m!=="paused";hush();clearInput();$('#portraits').hidden=m!="paused";$('#scene').hidden=true;mode=m;$('#vrQuit').hidden=m==='intro';menuChoice=0;$('aside').hidden=false;$('#tag').textContent=tag;$('#tag').hidden=m==='intro';$('#heading').textContent=h;$('#copy').textContent=p;$('#enter').textContent=btn;$('#enter').hidden=false;$('#otherMode').hidden=true;launch.hidden=m!=='intro'&&m!=='paused';if(m==='intro')$('#enter').textContent='Play Flat';$('#pause').textContent=m==='paused'?'Play':'Pause'}
+@@ -785,0 +786 @@
++ if(immersive&&mode!=='paused'){rigState=null;lastMapPaint=-Infinity}resetVRMotion();
+@@ -1063,0 +1065 @@
++  if(immersive&&k>=(vrPrefs.quality==='Performance'?6:vrPrefs.quality==='Balanced'?12:18)){n.setEnabled(false);continue}
+@@ -1080 +1082 @@
+- for(let n of [...scene.rootNodes])if(!(n instanceof A.Camera))n.dispose();
++ for(let n of [...scene.rootNodes])if(!(n instanceof A.Camera)&&n!==vrRoot)n.dispose();
+@@ -1082 +1084 @@
+- for(let m of [...scene.materials])if(m!==board?.material)m.dispose(false,true);
++ for(let m of [...scene.materials])if(m!==board?.material&&m!==vignetteMesh?.material)m.dispose(false,true);
+@@ -1159 +1161 @@
+- const degrees=Math.max(94,Math.min(114,94+16*(aspect-.65)));
++ if(!immersive){const degrees=Math.max(94,Math.min(114,94+16*(aspect-.65)));
+@@ -1168 +1170,3 @@
+- showExits();breathe(t,hx,hy);
++ showExits()}else track();
++ let facing=immersive?vrFacing():yaw,dx=Math.sin(facing),dz=Math.cos(facing);
++ breathe(t,hx,hy);
+@@ -1180,2 +1184,2 @@
+- mapView();
+-  if(immersive){track();guide()} scene.render();powerView(t)
++ if(!immersive)mapView();else if(viewMap&&performance.now()-lastMapPaint>=70){mapView();lastMapPaint=performance.now()}
++ if(immersive){paintVignette();guide()}scene.render();if(!immersive)powerView(t)
+@@ -1185,0 +1190,2 @@
++ // Short acceleration/braking ramps only for smooth VR legs; gameplay uses this same position.
++ if(leg.ease){const r=.16;f=f<r?f*f/(2*r*(1-r)):f>1-r?1-(1-f)**2/(2*r*(1-r)):(f-r/2)/(1-r)}
+@@ -1477,2 +1483,49 @@
+-// Avalon VR 0.1 — modified from The Hidden Road to Avalon 2.0
+-let vrPrefs={motion:"snap",turn:"snap",speed:90};try{Object.assign(vrPrefs,JSON.parse(localStorage.getItem("avalonVRPrefs")||"{}"))}catch{}
++// VR comfort preferences are shared between both standalone pages.
++const comfortPresets={
++ Comfortable:{motion:'snap',turn:'snap',moveSpeed:1000,speed:45,snapAngle:30,vignette:75,quality:'Performance'},
++ Balanced:{motion:'smooth',turn:'smooth',moveSpeed:850,speed:45,snapAngle:30,vignette:60,quality:'Balanced'},
++ Unrestricted:{motion:'smooth',turn:'smooth',moveSpeed:420,speed:90,snapAngle:90,vignette:0,quality:'High'}
++};
++const vrOptions=[
++ ['Movement','motion',['snap','smooth'],['Snap','Smooth']],
++ ['Smooth movement pace','moveSpeed',[1200,1000,850,650,420],['Very slow','Gentle','Moderate','Fast','Original']],
++ ['Turning','turn',['snap','smooth'],['Snap','Smooth']],
++ ['Smooth turn speed','speed',[15,30,45,60,90,120],['15°/s','30°/s','45°/s','60°/s','90°/s','120°/s']],
++ ['Snap turn angle','snapAngle',[15,30,45,90],['15°','30°','45°','90°']],
++ ['Comfort vignette','vignette',[0,35,60,75,90],['Off','Low','Medium','Strong','Maximum']],
++ ['VR graphics','quality',['Performance','Balanced','High'],['Performance','Balanced','High']]
++];
++function normalizeComfort(saved){
++ const p={...comfortPresets.Comfortable,version:2};
++ if(saved&&typeof saved==='object'){
++  if(saved.version!==2){
++   // Preserve chosen movement/turn modes, but migrate older fast smooth motion to gentler settings.
++   if(saved.motion==='smooth'||saved.turn==='smooth')Object.assign(p,comfortPresets.Balanced);
++   for(const k of ['motion','turn'])if(['snap','smooth'].includes(saved[k]))p[k]=saved[k];
++  }else for(const [,key,values] of vrOptions)if(values.includes(saved[key]))p[key]=saved[key];
++ }
++ return p
++}
++function presetName(p){return Object.keys(comfortPresets).find(k=>Object.entries(comfortPresets[k]).every(([a,b])=>p[a]===b))||'Custom'}
++function vrTimeScale(p,leg){return (leg?!!leg.ease:p.motion==='smooth')?420/(leg?.pace||p.moveSpeed):1}
++function turnVelocity(current,axis,speed,dt){
++ const input=Math.abs(axis)>.25?Math.sign(axis)*(Math.abs(axis)-.25)/.75:0;
++ const target=Math.max(-1,Math.min(1,input))*speed;
++ const limit=180*Math.max(0,Math.min(.05,dt));
++ return current+Math.max(-limit,Math.min(limit,target-current))
++}
++function rotateXZ(x,z,a){const c=Math.cos(a),s=Math.sin(a);return {x:x*c+z*s,z:z*c-x*s}}
++// Calibrate a local tracking origin once per entry/level/retry. Artificial yaw pivots
++// around the current tracked head, not the previous cell or the headset's local origin.
++function comfortRig(state,local,localYaw,worldX,worldZ,yaw){
++ if(!state)state={x:local.x,y:local.y,z:local.z,baseYaw:localYaw,angle:yaw-localYaw,offsetX:0,offsetZ:0};
++ const angle=yaw-state.baseYaw;
++ if(angle!==state.angle){
++  const old=rotateXZ(local.x-state.x,local.z-state.z,state.angle);
++  const next=rotateXZ(local.x-state.x,local.z-state.z,angle);
++  state.offsetX+=old.x-next.x;state.offsetZ+=old.z-next.z;state.angle=angle;
++ }
++ const r=rotateXZ(state.x,state.z,angle);
++ return {state,x:worldX+state.offsetX-r.x,y:.72-state.y,z:worldZ+state.offsetZ-r.z,angle}
++}
++let vrPrefs=normalizeComfort(null);try{vrPrefs=normalizeComfort(JSON.parse(localStorage.getItem("avalonVRPrefs")||"null"))}catch{}
+@@ -1480 +1533 @@
+-let xr,immersive=false,board,canvasVR,lastCell,lastYaw,viewMap=false,choice=0,latched={},lastPaint=0,prior='',busy=false;
++let xr,immersive=false,board,canvasVR,vrRoot,vignetteMesh,rigState=null,vrTurnVelocity=0,vignetteAlpha=0,lastVignetteTime=0,lastMapPaint=-Infinity,viewMap=false,choice=0,latched={},lastPaint=0,prior='',busy=false;
+@@ -1481,0 +1535 @@
++const audioOptions=[['Music','music'],['Effects','effects'],['Ambience','ambient'],['Heartbeat','pulse']];
+@@ -1483,3 +1537,23 @@
+-function settingsItems(){return ['Movement: '+vrPrefs.motion,'Turning: '+vrPrefs.turn,'Turn speed: '+vrPrefs.speed+'°/s','Music: '+$('#slider-music').value+'%','Effects: '+$('#slider-effects').value+'%','Ambience: '+$('#slider-ambient').value+'%','Heartbeat: '+$('#slider-pulse').value+'%','Back']}
+-function adjustSetting(i,d=1){if(i===0)vrPrefs.motion=vrPrefs.motion==='snap'?'smooth':'snap';if(i===1)vrPrefs.turn=vrPrefs.turn==='snap'?'smooth':'snap';if(i===2)vrPrefs.speed=vrPrefs.speed===60?90:vrPrefs.speed===90?120:60;if(i>=3&&i<=6){let e=$('#slider-'+['music','effects','ambient','pulse'][i-3]);e.value=Math.max(0,Math.min(100,Number(e.value)+d*10));e.dispatchEvent(new Event('input'))}if(i===7){settingsOpen=false;menuChoice=0}savePrefs();prior=''}
+-function mainMenu(){settingsOpen=quitConfirm=false;menuChoice=0;viewMap=false;for(let d of [arsenal,film,book])if(d.open)d.close();level=1;lives=3;gold=0;bag=[];setup();lastCell=lastYaw=null;modal('intro','','The Hidden Road to Avalon VR','Begin a new journey or adjust your VR settings.','New journey');$('#vrQuit').hidden=true;if(immersive)xr.exitXRAsync().catch(console.error)}
++function applyQuality(){
++ if(immersive&&xr.sessionManager.fixedFoveation!==null)xr.sessionManager.fixedFoveation={Performance:.65,Balanced:.35,High:0}[vrPrefs.quality]
++}
++function resetVRMotion(){vrTurnVelocity=0;vrTime=0;vignetteAlpha=0;if(vignetteMesh)vignetteMesh.setEnabled(false)}
++function updateComfort(key,val){
++ if(key==='preset')Object.assign(vrPrefs,comfortPresets[val]);else vrPrefs[key]=val;
++ resetVRMotion();applyQuality();savePrefs();prior=''
++}
++function settingRows(){
++ return [{title:'Comfort preset',key:'preset',value:presetName(vrPrefs),values:Object.keys(comfortPresets)},...vrOptions.map(([title,key,values,labels])=>({title,key,value:labels[values.indexOf(vrPrefs[key])],values})),...audioOptions.map(([title,id])=>({title,id,value:$('#slider-'+id).value+'%'})),{title:'Done'}]
++}
++function settingsItems(){return settingRows().map(r=>r.value!==undefined?r.title+': '+r.value:r.title)}
++function adjustSetting(i,d=1){
++ const row=settingRows()[i];if(!row)return;
++ if(row.values){
++  const index=row.values.indexOf(row.key==='preset'?presetName(vrPrefs):vrPrefs[row.key]);
++  updateComfort(row.key,row.values[index<0?0:(index+d+row.values.length)%row.values.length])
++ }else if(row.id){
++  const e=$('#slider-'+row.id);e.value=Math.max(0,Math.min(100,Number(e.value)+d*10));e.dispatchEvent(new Event('input'))
++ }else{settingsOpen=false;menuChoice=0}
++ prior=''
++}
++function mainMenu(){settingsOpen=quitConfirm=false;menuChoice=0;viewMap=false;for(let d of [arsenal,film,book])if(d.open)d.close();level=1;lives=3;gold=0;bag=[];setup();rigState=null;resetVRMotion();modal('intro','','The Hidden Road to Avalon VR','Begin a new journey or adjust your VR settings.','New journey');$('#vrQuit').hidden=true;if(immersive)xr.exitXRAsync().catch(console.error)}
+@@ -1492 +1566,9 @@
+- for(const [title,prop,values,labels] of [['Movement','motion',['snap','smooth'],['Snap','Smooth']],['Turning','turn',['snap','smooth'],['Snap','Smooth']],['Turn speed','speed',[60,90,120],['60°/s','90°/s','120°/s']]]){const row=document.createElement('div');row.className='as-row';const name=document.createElement('strong');name.textContent=title;const opts=document.createElement('div');opts.className='as-options';values.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.textContent=labels[i];b.setAttribute('aria-pressed',String(vrPrefs[prop]===v));b.onclick=()=>{vrPrefs[prop]=v;savePrefs();prior='';refresh(tab)};opts.append(b)});row.append(name,opts);rows.append(row)}return}
++ const hint=document.createElement('p');hint.textContent='Start with Comfortable (snap movement and turning). Balanced keeps both smooth at a gentler pace. Smooth movement pace also scales guardians and game timers. Adjust one setting at a time; stop playing if you feel unwell.';rows.append(hint);
++ const options=[['Comfort preset','preset',Object.keys(comfortPresets),Object.keys(comfortPresets)],...vrOptions];
++ for(const [title,prop,values,labels] of options){
++  const row=document.createElement('div');row.className='as-row';const name=document.createElement('strong');name.textContent=title+(prop==='preset'?' · '+presetName(vrPrefs):'');const opts=document.createElement('div');opts.className='as-options';
++  values.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.textContent=labels[i];b.setAttribute('aria-pressed',String((prop==='preset'?presetName(vrPrefs):vrPrefs[prop])===v));b.onclick=()=>{const scroll=d.scrollTop;updateComfort(prop,v);refresh(tab);d.scrollTop=scroll};opts.append(b)});
++  row.append(name,opts);rows.append(row)
++ }
++ return
++ }
+@@ -1505,0 +1588,8 @@
++ vrRoot=new A.TransformNode('XR locomotion root',scene);xr.camera.parent=vrRoot;
++ vignetteMesh=M.CreatePlane('Motion comfort vignette',{size:1.55},scene);
++ vignetteMesh.parent=xr.camera;vignetteMesh.position.set(0,0,.43);vignetteMesh.renderingGroupId=2;vignetteMesh.isPickable=false;
++ const vm=vignetteMesh.material=new A.StandardMaterial('Comfort vignette',scene);
++ const texture=new A.DynamicTexture('Soft peripheral mask',{width:512,height:512},scene,false);
++ const ctx=texture.getContext(),radial=ctx.createRadialGradient(256,256,66,256,256,220);
++ radial.addColorStop(0,'rgba(0,0,0,0)');radial.addColorStop(.55,'rgba(0,0,0,.7)');radial.addColorStop(1,'rgba(0,0,0,1)');ctx.fillStyle=radial;ctx.fillRect(0,0,512,512);texture.hasAlpha=true;texture.update();
++ vm.diffuseTexture=texture;vm.useAlphaFromDiffuseTexture=true;vm.disableLighting=true;vm.specularColor=C.Black();vm.backFaceCulling=false;vm.disableDepthWrite=true;vm.fogEnabled=false;vm.transparencyMode=A.Material.MATERIAL_ALPHABLEND;vignetteMesh.setEnabled(false);
+@@ -1513 +1603 @@
+- immersive=busy=false;board.setEnabled(false);hand.setEnabled(true);clearInput();
++ immersive=busy=false;board.setEnabled(false);hand.setEnabled(true);clearInput();rigState=null;resetVRMotion();vrRoot.position.setAll(0);vrRoot.rotation.setAll(0);
+@@ -1522,0 +1613 @@
++ vrRoot.position.setAll(0);vrRoot.rotation.setAll(0);
+@@ -1524 +1615 @@
+- immersive=true;hand.setEnabled(false);lastCell=lastYaw=null;viewMap=false;latched={};prior='';
++ immersive=true;hand.setEnabled(false);rigState=null;resetVRMotion();applyQuality();viewMap=false;latched={};prior='';lastMapPaint=-Infinity;
+@@ -1538 +1629 @@
+- if(session.visibilityState&&session.visibilityState!=='visible')return;
++ if(session.visibilityState&&session.visibilityState!=='visible'){resetVRMotion();return}
+@@ -1546 +1637 @@
+- if(settingsOpen){if(y)menuChoice=(menuChoice+y+8)%8;if(back){settingsOpen=false;menuChoice=0}else if(ok||x)adjustSetting(menuChoice,x||1);return}
++ if(settingsOpen){const count=settingsItems().length;if(y)menuChoice=(menuChoice+y+count)%count;if(back){settingsOpen=false;menuChoice=0}else if(ok||x)adjustSetting(menuChoice,x||1);return}
+@@ -1563,3 +1654,5 @@
+- if(map)viewMap=!viewMap;
+- if(vrPrefs.turn==='smooth'&&Math.abs(rawX)>.25){yaw+=rawX*vrPrefs.speed*Math.PI/180*dt;heading=Math.round(yaw*2/Math.PI)}
+- else if(vrPrefs.turn==='snap'&&x){heading=Math.round(yaw*2/Math.PI)+x;yaw+=x*Math.PI/2}
++ if(map){viewMap=!viewMap;lastMapPaint=-Infinity}
++ if(vrPrefs.turn==='smooth'){
++  vrTurnVelocity=turnVelocity(vrTurnVelocity,rawX,vrPrefs.speed,dt);
++  yaw+=vrTurnVelocity*Math.PI/180*dt;heading=Math.round(yaw*2/Math.PI)
++ }else if(x){yaw+=x*vrPrefs.snapAngle*Math.PI/180;heading=Math.round(yaw*2/Math.PI)}
+@@ -1570,3 +1663,2 @@
+- let forward=xr.camera.getForwardRay().direction;
+- let h=Math.round(Math.atan2(forward.x,forward.z)*2/Math.PI);
+- let old=heading;heading=h;let moved=begin(y<0?1:2);heading=old;if(moved&&vrPrefs.motion==='smooth')walk.ms=420
++ let h=Math.round(vrFacing()*2/Math.PI);
++ let old=heading;heading=h;let moved=begin(y<0?1:2);heading=old;if(moved&&vrPrefs.motion==='smooth'){walk.ms=420;walk.ease=true;walk.pace=vrPrefs.moveSpeed}
+@@ -1579,0 +1672,5 @@
++function localHeadYaw(){
++ const f=V.Forward().applyRotationQuaternion(xr.camera.rotationQuaternion);
++ return Math.atan2(f.x,f.z)
++}
++function vrFacing(){return rigState?localHeadYaw()+yaw-rigState.baseYaw:yaw}
+@@ -1581,7 +1678,17 @@
+- let c=xr.camera;if(!started&&lastCell!==hero)lastYaw=null;
+- if(vrPrefs.motion==='smooth'){let [a,b]=xy(hero,walk);c.position.set(a/60,.72,-b/60);lastCell=hero}else if(lastCell!==hero){c.position.set(hero%19+.5,.72,-Math.floor(hero/19)-.5);lastCell=hero}
+- if(lastYaw!==yaw){
+- let q=c.rotationQuaternion;
+- let delta=yaw-(lastYaw??Math.atan2(c.getForwardRay().direction.x,c.getForwardRay().direction.z));
+- q.copyFrom(A.Quaternion.RotationYawPitchRoll(delta,0,0).multiply(q));lastYaw=yaw
+- }
++ // Never write the XR camera pose: Babylon/WebXR owns it. Only move its parent.
++ const c=xr.camera;
++ const [a,b]=xy(hero,walk?.ease?walk:null);
++ const rig=comfortRig(rigState,c.position,localHeadYaw(),a/60,-b/60,yaw);
++ rigState=rig.state;vrRoot.rotation.y=rig.angle;vrRoot.position.set(rig.x,rig.y,rig.z);
++ vrRoot.computeWorldMatrix(true)
++}
++function paintVignette(){
++ if(!vignetteMesh)return;
++ const now=performance.now(),dt=Math.min(.05,Math.max(0,(now-(lastVignetteTime||now))/1000));lastVignetteTime=now;
++ const active=mode==='play'&&!settingsOpen&&!arsenal.open;
++ const moving=active&&!!walk?.ease,turning=active&&Math.abs(vrTurnVelocity)>1;
++ const target=(moving||turning)?vrPrefs.vignette/100*(moving&&turning?1:.84):0;
++ const step=dt*(target>vignetteAlpha?5:3);
++ vignetteAlpha+=Math.max(-step,Math.min(step,target-vignetteAlpha));
++ if(!active||!vrPrefs.vignette)vignetteAlpha=0;
++ vignetteMesh.material.alpha=vignetteAlpha;vignetteMesh.setEnabled(vignetteAlpha>.005)
+@@ -1703 +1810,11 @@
+- if(settingsOpen){label('VR Settings',120,46);settingsItems().forEach((v,i)=>{const y=185+i*57,c=i===menuChoice?'#7effdb':'#fff1cd';if(i>=3&&i<=6){const n=Number($('#slider-'+['music','effects','ambient','pulse'][i-3]).value);ctx.fillStyle=c;ctx.font='600 30px system-ui';ctx.textAlign='left';ctx.fillText((i===menuChoice?'› ':'')+v,100,y);ctx.fillStyle='#425553';ctx.fillRect(480,y-19,350,12);ctx.fillStyle=c;ctx.fillRect(480,y-19,350*n/100,12);ctx.beginPath();ctx.arc(480+350*n/100,y-13,11,0,Math.PI*2);ctx.fill()}else label((i===menuChoice?'›  ':'')+v,y,35,c)});label('Left stick: select · A / right stick: change · B: back',675,27)}
++ if(settingsOpen){
++  const rows=settingRows(),page=Math.floor(menuChoice/6),pages=Math.ceil(rows.length/6);
++  label('VR Settings · '+(page+1)+' / '+pages,120,46);
++  rows.slice(page*6,page*6+6).forEach((r,j)=>{
++   const i=page*6+j,y=198+j*70,sel=i===menuChoice,c=sel?'#7effdb':'#fff1cd';
++   if(sel){ctx.fillStyle='#183b38';ctx.fillRect(55,y-45,914,60)}
++   ctx.fillStyle=c;ctx.font='600 32px system-ui';ctx.textAlign='left';ctx.fillText((sel?'› ':'')+r.title,88,y,580);
++   if(r.value!==undefined){ctx.textAlign='right';ctx.fillText(r.value,936,y,310)}
++  });
++  label('Left stick: select · A / right stick: change · B: back',664,27)
++ }
+@@ -1712 +1829 @@
+- wrap(mode==='paused'?'Left stick up or down steps along the nearest corridor direction you face. Right stick turns 90°. X toggles the map. Y opens scrolls. K marks the key and G marks the gate.':$('#copy').textContent,310);
++ wrap(mode==='paused'?'Left stick up or down steps along the nearest corridor direction you face. Right stick turns using your settings. X toggles the map. Y opens scrolls. K marks the key and G marks the gate.':$('#copy').textContent,310);
+@@ -1727 +1844 @@
+-function loop(t){if(immersive&&xr.sessionManager.currentFrame)pads();
++function loop(t){if(immersive&&xr.sessionManager.currentFrame){if(!rigState)track();pads()}
+@@ -1731 +1848 @@
+- let delta=Math.min(96,elapsed);while(delta>0&&mode==='play'){let step=Math.min(delta,8);advance(step);delta-=step}
++ let delta=Math.min(96,elapsed)*(immersive?vrTimeScale(vrPrefs,walk):1);while(delta>0&&mode==='play'){let step=Math.min(delta,8);advance(step);delta-=step}
+--- a/README.md
++++ b/README.md
+@@ -26 +26 @@
+-Quest: use Play VR with a compatible headset. Left stick steps along the nearest corridor direction you face; right stick turns. X opens the map, Y opens the spell inventory, A (or right trigger) chooses/continues, B pauses or returns. In the Druid's shop, use the left stick to select, then A to purchase or continue. Settings offers snap and smooth movement and turning.
++Quest: use Play VR with a compatible headset. Left stick steps along the nearest corridor direction you face; right stick turns. X opens the map, Y opens the spell inventory, A (or right trigger) chooses/continues, B pauses or returns. In the Druid's shop, use the left stick to select, then A to purchase or continue. Settings → VR offers Comfortable (default snap movement and 30° turns), Balanced (gentler smooth movement and turning), Unrestricted (original smooth pace) or custom settings. Adjust movement pace, smooth turn speed, snap angle, peripheral vignette and VR graphics. The smooth movement pace scales the entire simulation, including guardians and spells, so slowing down does not give the guardians an advantage. Settings also work inside VR: use the left stick to scroll through the options, A or right stick to change, and B to return. Original saved snap/smooth choices are retained on migration with gentler speeds. Stop playing if you feel unwell; resume only after symptoms have resolved. Comfort settings cannot guarantee a symptom-free experience.
+@@ -43,0 +44,2 @@
++Run `node tests/vr-comfort-regression.cjs` to verify comfort preferences, movement ramps, time scaling, turning and locomotion rig math in both builds.
++
+--- a/index.html
++++ b/index.html
+@@ -145 +145 @@
+-<footer role="status"></footer><div id="pad"><button aria-label="Turn left">↶</button><button aria-label="Up">↑</button><button aria-label="Down">↓</button><button aria-label="Turn right">↷</button></div><dialog id="mix" aria-labelledby="mix-title"><h2 id="mix-title">Sound</h2><p id="mixhelp">Use headphones to hear which way a guardian is moving. The stereo test plays left, then right.</p><section><label>Effects & guardians<output id="value-effects"></output><input aria-label="Effects & guardians" type="range" min="0" max="100" id="slider-effects"></label><label>Dungeon ambience<output id="value-ambient"></output><input aria-label="Dungeon ambience" type="range" min="0" max="100" id="slider-ambient"></label><label>Ode To Taranis — Wolf Bishop<output id="value-music"></output><input aria-label="Ode To Taranis — Wolf Bishop" type="range" min="0" max="100" id="slider-music"></label><label>Heartbeat<output id="value-pulse"></output><input aria-label="Heartbeat" type="range" min="0" max="100" id="slider-pulse"></label></section><div><button id="mute">Mute all</button><button id="try">Stereo test</button><button id="done">Done</button></div></dialog></main><dialog id="howPlay" aria-labelledby="helpTitle"><h2 id="helpTitle">How to play</h2><div class="helpTabs" role="tablist"><button type="button" role="tab" id="flatHelpTab" aria-controls="flatHelp">Flat mode</button><button type="button" role="tab" id="vrHelpTab" aria-controls="vrHelp">VR mode</button></div><div id="flatHelp" role="tabpanel" aria-labelledby="flatHelpTab"><p><b>Desktop:</b> W / Up moves forward, S / Down moves backward, A / Left turns left, D / Right turns right. M toggles the map.</p><p><b>Mobile:</b> Swipe up/down to walk, left/right to turn. Hold a swipe or use the directional buttons. Release to stop.</p><p>Use Pause, Map, Spells, and Fullscreen as needed.</p><p>Watch a guardian’s warning and the gold rings on the map: break its line of sight, sidestep a charge, or leave its territory. Guardians remain dangerous to touch even while recovering.</p></div><div id="vrHelp" role="tabpanel" aria-labelledby="vrHelpTab" hidden><p>Open the VR edition in Quest Browser over HTTPS and select Play VR.</p><p>Look around naturally. Left thumbstick moves forward/back; right thumbstick turns. X toggles the map, Y opens spells, A or right trigger selects, B pauses or goes back.</p><p>Creature warnings appear on the headset HUD and a gold ring marks an alerted guardian on the map. Turn a corner or move away from a warned attack.</p><p>In the pause menu, use the left stick to select Settings or Quit to main menu, then A to confirm. Choose snap or smooth movement and turning in Settings. Snap is recommended if you experience motion sickness.</p></div><h3>Survival tips</h3><p>Study the maze for as long as you like. Guardians awaken on your first step. Find the key (K), then reach the gate (G). Avoid spikes (×) and guardians. You have three lives across ten levels.</p><p>Collect gold and scrolls; trade gold between levels for defensive magic. Carry up to three scrolls. Use headphones to hear nearby threats. Darkness begins on level six. Reach Avalon to recover Excalibur.</p><button id="closeHow" type="button">Close</button></dialog><dialog id="arsenal" aria-labelledby="dtitle"><div id="stall">
++<footer role="status"></footer><div id="pad"><button aria-label="Turn left">↶</button><button aria-label="Up">↑</button><button aria-label="Down">↓</button><button aria-label="Turn right">↷</button></div><dialog id="mix" aria-labelledby="mix-title"><h2 id="mix-title">Sound</h2><p id="mixhelp">Use headphones to hear which way a guardian is moving. The stereo test plays left, then right.</p><section><label>Effects & guardians<output id="value-effects"></output><input aria-label="Effects & guardians" type="range" min="0" max="100" id="slider-effects"></label><label>Dungeon ambience<output id="value-ambient"></output><input aria-label="Dungeon ambience" type="range" min="0" max="100" id="slider-ambient"></label><label>Ode To Taranis — Wolf Bishop<output id="value-music"></output><input aria-label="Ode To Taranis — Wolf Bishop" type="range" min="0" max="100" id="slider-music"></label><label>Heartbeat<output id="value-pulse"></output><input aria-label="Heartbeat" type="range" min="0" max="100" id="slider-pulse"></label></section><div><button id="mute">Mute all</button><button id="try">Stereo test</button><button id="done">Done</button></div></dialog></main><dialog id="howPlay" aria-labelledby="helpTitle"><h2 id="helpTitle">How to play</h2><div class="helpTabs" role="tablist"><button type="button" role="tab" id="flatHelpTab" aria-controls="flatHelp">Flat mode</button><button type="button" role="tab" id="vrHelpTab" aria-controls="vrHelp">VR mode</button></div><div id="flatHelp" role="tabpanel" aria-labelledby="flatHelpTab"><p><b>Desktop:</b> W / Up moves forward, S / Down moves backward, A / Left turns left, D / Right turns right. M toggles the map.</p><p><b>Mobile:</b> Swipe up/down to walk, left/right to turn. Hold a swipe or use the directional buttons. Release to stop.</p><p>Use Pause, Map, Spells, and Fullscreen as needed.</p><p>Watch a guardian’s warning and the gold rings on the map: break its line of sight, sidestep a charge, or leave its territory. Guardians remain dangerous to touch even while recovering.</p></div><div id="vrHelp" role="tabpanel" aria-labelledby="vrHelpTab" hidden><p>Open the VR edition in Quest Browser over HTTPS and select Play VR.</p><p>Look around naturally. Left thumbstick moves forward/back; right thumbstick turns. X toggles the map, Y opens spells, A or right trigger selects, B pauses or goes back.</p><p>Creature warnings appear on the headset HUD and a gold ring marks an alerted guardian on the map. Turn a corner or move away from a warned attack.</p><p>In the pause menu, use the left stick to select Settings or Quit to main menu, then A to confirm. Choose Comfortable, Balanced or Unrestricted in Settings, or customize movement pace, turn speed, snap angle, peripheral vignette and graphics. Comfortable uses snap movement and turning; Balanced keeps both smooth at gentler speeds. Stop playing if you feel unwell, and do not resume until symptoms have resolved.</p></div><h3>Survival tips</h3><p>Study the maze for as long as you like. Guardians awaken on your first step. Find the key (K), then reach the gate (G). Avoid spikes (×) and guardians. You have three lives across ten levels.</p><p>Collect gold and scrolls; trade gold between levels for defensive magic. Carry up to three scrolls. Use headphones to hear nearby threats. Darkness begins on level six. Reach Avalon to recover Excalibur.</p><button id="closeHow" type="button">Close</button></dialog><dialog id="arsenal" aria-labelledby="dtitle"><div id="stall">
+@@ -423 +423 @@
+-  let side=(dx*Math.cos(yaw)+dy*Math.sin(yaw))/r,front=(dx*Math.sin(yaw)-dy*Math.cos(yaw))/r;
++  let angle=immersive?vrFacing():yaw;let side=(dx*Math.cos(angle)+dy*Math.sin(angle))/r,front=(dx*Math.sin(angle)-dy*Math.cos(angle))/r;
+@@ -491 +491 @@
+- c.translate(x,y);c.rotate(immersive?Math.atan2(xr.camera.getForwardRay().direction.x,xr.camera.getForwardRay().direction.z):yaw);c.fillStyle='#67ffcf';c.beginPath();c.moveTo(0,-.61);c.lineTo(.47,.45);c.lineTo(0,.26);c.lineTo(-.47,.45);c.closePath();c.fill();c.restore()
++ c.translate(x,y);c.rotate(immersive?vrFacing():yaw);c.fillStyle='#67ffcf';c.beginPath();c.moveTo(0,-.61);c.lineTo(.47,.45);c.lineTo(0,.26);c.lineTo(-.47,.45);c.closePath();c.fill();c.restore()
+@@ -784 +784 @@
+-function modal(m,tag,h,p,btn){$("#readBook").hidden=m!=="paused";hush();clearInput();$('#portraits').hidden=m!="paused";$('#scene').hidden=true;mode=m;$('#vrQuit').hidden=m==='intro';menuChoice=0;$('aside').hidden=false;$('#tag').textContent=tag;$('#tag').hidden=m==='intro';$('#heading').textContent=h;$('#copy').textContent=p;$('#enter').textContent=btn;$('#enter').hidden=false;$('#otherMode').hidden=true;launch.hidden=m!=='intro'&&m!=='paused';if(m==='intro')$('#enter').textContent='Play Flat';$('#pause').textContent=m==='paused'?'Play':'Pause'}
++function modal(m,tag,h,p,btn){resetVRMotion();$("#readBook").hidden=m!=="paused";hush();clearInput();$('#portraits').hidden=m!="paused";$('#scene').hidden=true;mode=m;$('#vrQuit').hidden=m==='intro';menuChoice=0;$('aside').hidden=false;$('#tag').textContent=tag;$('#tag').hidden=m==='intro';$('#heading').textContent=h;$('#copy').textContent=p;$('#enter').textContent=btn;$('#enter').hidden=false;$('#otherMode').hidden=true;launch.hidden=m!=='intro'&&m!=='paused';if(m==='intro')$('#enter').textContent='Play Flat';$('#pause').textContent=m==='paused'?'Play':'Pause'}
+@@ -785,0 +786 @@
++ if(immersive&&mode!=='paused'){rigState=null;lastMapPaint=-Infinity}resetVRMotion();
+@@ -1063,0 +1065 @@
++  if(immersive&&k>=(vrPrefs.quality==='Performance'?6:vrPrefs.quality==='Balanced'?12:18)){n.setEnabled(false);continue}
+@@ -1080 +1082 @@
+- for(let n of [...scene.rootNodes])if(!(n instanceof A.Camera))n.dispose();
++ for(let n of [...scene.rootNodes])if(!(n instanceof A.Camera)&&n!==vrRoot)n.dispose();
+@@ -1082 +1084 @@
+- for(let m of [...scene.materials])if(m!==board?.material)m.dispose(false,true);
++ for(let m of [...scene.materials])if(m!==board?.material&&m!==vignetteMesh?.material)m.dispose(false,true);
+@@ -1159 +1161 @@
+- const degrees=Math.max(94,Math.min(114,94+16*(aspect-.65)));
++ if(!immersive){const degrees=Math.max(94,Math.min(114,94+16*(aspect-.65)));
+@@ -1168 +1170,3 @@
+- showExits();breathe(t,hx,hy);
++ showExits()}else track();
++ let facing=immersive?vrFacing():yaw,dx=Math.sin(facing),dz=Math.cos(facing);
++ breathe(t,hx,hy);
+@@ -1180,2 +1184,2 @@
+- mapView();
+-  if(immersive){track();guide()} scene.render();powerView(t)
++ if(!immersive)mapView();else if(viewMap&&performance.now()-lastMapPaint>=70){mapView();lastMapPaint=performance.now()}
++ if(immersive){paintVignette();guide()}scene.render();if(!immersive)powerView(t)
+@@ -1185,0 +1190,2 @@
++ // Short acceleration/braking ramps only for smooth VR legs; gameplay uses this same position.
++ if(leg.ease){const r=.16;f=f<r?f*f/(2*r*(1-r)):f>1-r?1-(1-f)**2/(2*r*(1-r)):(f-r/2)/(1-r)}
+@@ -1477,2 +1483,49 @@
+-// Avalon VR 0.1 — modified from The Hidden Road to Avalon 2.0
+-let vrPrefs={motion:"snap",turn:"snap",speed:90};try{Object.assign(vrPrefs,JSON.parse(localStorage.getItem("avalonVRPrefs")||"{}"))}catch{}
++// VR comfort preferences are shared between both standalone pages.
++const comfortPresets={
++ Comfortable:{motion:'snap',turn:'snap',moveSpeed:1000,speed:45,snapAngle:30,vignette:75,quality:'Performance'},
++ Balanced:{motion:'smooth',turn:'smooth',moveSpeed:850,speed:45,snapAngle:30,vignette:60,quality:'Balanced'},
++ Unrestricted:{motion:'smooth',turn:'smooth',moveSpeed:420,speed:90,snapAngle:90,vignette:0,quality:'High'}
++};
++const vrOptions=[
++ ['Movement','motion',['snap','smooth'],['Snap','Smooth']],
++ ['Smooth movement pace','moveSpeed',[1200,1000,850,650,420],['Very slow','Gentle','Moderate','Fast','Original']],
++ ['Turning','turn',['snap','smooth'],['Snap','Smooth']],
++ ['Smooth turn speed','speed',[15,30,45,60,90,120],['15°/s','30°/s','45°/s','60°/s','90°/s','120°/s']],
++ ['Snap turn angle','snapAngle',[15,30,45,90],['15°','30°','45°','90°']],
++ ['Comfort vignette','vignette',[0,35,60,75,90],['Off','Low','Medium','Strong','Maximum']],
++ ['VR graphics','quality',['Performance','Balanced','High'],['Performance','Balanced','High']]
++];
++function normalizeComfort(saved){
++ const p={...comfortPresets.Comfortable,version:2};
++ if(saved&&typeof saved==='object'){
++  if(saved.version!==2){
++   // Preserve chosen movement/turn modes, but migrate older fast smooth motion to gentler settings.
++   if(saved.motion==='smooth'||saved.turn==='smooth')Object.assign(p,comfortPresets.Balanced);
++   for(const k of ['motion','turn'])if(['snap','smooth'].includes(saved[k]))p[k]=saved[k];
++  }else for(const [,key,values] of vrOptions)if(values.includes(saved[key]))p[key]=saved[key];
++ }
++ return p
++}
++function presetName(p){return Object.keys(comfortPresets).find(k=>Object.entries(comfortPresets[k]).every(([a,b])=>p[a]===b))||'Custom'}
++function vrTimeScale(p,leg){return (leg?!!leg.ease:p.motion==='smooth')?420/(leg?.pace||p.moveSpeed):1}
++function turnVelocity(current,axis,speed,dt){
++ const input=Math.abs(axis)>.25?Math.sign(axis)*(Math.abs(axis)-.25)/.75:0;
++ const target=Math.max(-1,Math.min(1,input))*speed;
++ const limit=180*Math.max(0,Math.min(.05,dt));
++ return current+Math.max(-limit,Math.min(limit,target-current))
++}
++function rotateXZ(x,z,a){const c=Math.cos(a),s=Math.sin(a);return {x:x*c+z*s,z:z*c-x*s}}
++// Calibrate a local tracking origin once per entry/level/retry. Artificial yaw pivots
++// around the current tracked head, not the previous cell or the headset's local origin.
++function comfortRig(state,local,localYaw,worldX,worldZ,yaw){
++ if(!state)state={x:local.x,y:local.y,z:local.z,baseYaw:localYaw,angle:yaw-localYaw,offsetX:0,offsetZ:0};
++ const angle=yaw-state.baseYaw;
++ if(angle!==state.angle){
++  const old=rotateXZ(local.x-state.x,local.z-state.z,state.angle);
++  const next=rotateXZ(local.x-state.x,local.z-state.z,angle);
++  state.offsetX+=old.x-next.x;state.offsetZ+=old.z-next.z;state.angle=angle;
++ }
++ const r=rotateXZ(state.x,state.z,angle);
++ return {state,x:worldX+state.offsetX-r.x,y:.72-state.y,z:worldZ+state.offsetZ-r.z,angle}
++}
++let vrPrefs=normalizeComfort(null);try{vrPrefs=normalizeComfort(JSON.parse(localStorage.getItem("avalonVRPrefs")||"null"))}catch{}
+@@ -1480 +1533 @@
+-let xr,immersive=false,board,canvasVR,lastCell,lastYaw,viewMap=false,choice=0,latched={},lastPaint=0,prior='',busy=false;
++let xr,immersive=false,board,canvasVR,vrRoot,vignetteMesh,rigState=null,vrTurnVelocity=0,vignetteAlpha=0,lastVignetteTime=0,lastMapPaint=-Infinity,viewMap=false,choice=0,latched={},lastPaint=0,prior='',busy=false;
+@@ -1481,0 +1535 @@
++const audioOptions=[['Music','music'],['Effects','effects'],['Ambience','ambient'],['Heartbeat','pulse']];
+@@ -1483,3 +1537,23 @@
+-function settingsItems(){return ['Movement: '+vrPrefs.motion,'Turning: '+vrPrefs.turn,'Turn speed: '+vrPrefs.speed+'°/s','Music: '+$('#slider-music').value+'%','Effects: '+$('#slider-effects').value+'%','Ambience: '+$('#slider-ambient').value+'%','Heartbeat: '+$('#slider-pulse').value+'%','Back']}
+-function adjustSetting(i,d=1){if(i===0)vrPrefs.motion=vrPrefs.motion==='snap'?'smooth':'snap';if(i===1)vrPrefs.turn=vrPrefs.turn==='snap'?'smooth':'snap';if(i===2)vrPrefs.speed=vrPrefs.speed===60?90:vrPrefs.speed===90?120:60;if(i>=3&&i<=6){let e=$('#slider-'+['music','effects','ambient','pulse'][i-3]);e.value=Math.max(0,Math.min(100,Number(e.value)+d*10));e.dispatchEvent(new Event('input'))}if(i===7){settingsOpen=false;menuChoice=0}savePrefs();prior=''}
+-function mainMenu(){settingsOpen=quitConfirm=false;menuChoice=0;viewMap=false;for(let d of [arsenal,film,book])if(d.open)d.close();level=1;lives=3;gold=0;bag=[];setup();lastCell=lastYaw=null;modal('intro','','The Hidden Road to Avalon','Begin a new journey or adjust your VR settings.','New journey');$('#vrQuit').hidden=true;if(immersive)xr.exitXRAsync().catch(console.error)}
++function applyQuality(){
++ if(immersive&&xr.sessionManager.fixedFoveation!==null)xr.sessionManager.fixedFoveation={Performance:.65,Balanced:.35,High:0}[vrPrefs.quality]
++}
++function resetVRMotion(){vrTurnVelocity=0;vrTime=0;vignetteAlpha=0;if(vignetteMesh)vignetteMesh.setEnabled(false)}
++function updateComfort(key,val){
++ if(key==='preset')Object.assign(vrPrefs,comfortPresets[val]);else vrPrefs[key]=val;
++ resetVRMotion();applyQuality();savePrefs();prior=''
++}
++function settingRows(){
++ return [{title:'Comfort preset',key:'preset',value:presetName(vrPrefs),values:Object.keys(comfortPresets)},...vrOptions.map(([title,key,values,labels])=>({title,key,value:labels[values.indexOf(vrPrefs[key])],values})),...audioOptions.map(([title,id])=>({title,id,value:$('#slider-'+id).value+'%'})),{title:'Done'}]
++}
++function settingsItems(){return settingRows().map(r=>r.value!==undefined?r.title+': '+r.value:r.title)}
++function adjustSetting(i,d=1){
++ const row=settingRows()[i];if(!row)return;
++ if(row.values){
++  const index=row.values.indexOf(row.key==='preset'?presetName(vrPrefs):vrPrefs[row.key]);
++  updateComfort(row.key,row.values[index<0?0:(index+d+row.values.length)%row.values.length])
++ }else if(row.id){
++  const e=$('#slider-'+row.id);e.value=Math.max(0,Math.min(100,Number(e.value)+d*10));e.dispatchEvent(new Event('input'))
++ }else{settingsOpen=false;menuChoice=0}
++ prior=''
++}
++function mainMenu(){settingsOpen=quitConfirm=false;menuChoice=0;viewMap=false;for(let d of [arsenal,film,book])if(d.open)d.close();level=1;lives=3;gold=0;bag=[];setup();rigState=null;resetVRMotion();modal('intro','','The Hidden Road to Avalon','Begin a new journey or adjust your VR settings.','New journey');$('#vrQuit').hidden=true;if(immersive)xr.exitXRAsync().catch(console.error)}
+@@ -1492 +1566,9 @@
+- for(const [title,prop,values,labels] of [['Movement','motion',['snap','smooth'],['Snap','Smooth']],['Turning','turn',['snap','smooth'],['Snap','Smooth']],['Turn speed','speed',[60,90,120],['60°/s','90°/s','120°/s']]]){const row=document.createElement('div');row.className='as-row';const name=document.createElement('strong');name.textContent=title;const opts=document.createElement('div');opts.className='as-options';values.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.textContent=labels[i];b.setAttribute('aria-pressed',String(vrPrefs[prop]===v));b.onclick=()=>{vrPrefs[prop]=v;savePrefs();prior='';refresh(tab)};opts.append(b)});row.append(name,opts);rows.append(row)}return}
++ const hint=document.createElement('p');hint.textContent='Start with Comfortable (snap movement and turning). Balanced keeps both smooth at a gentler pace. Smooth movement pace also scales guardians and game timers. Adjust one setting at a time; stop playing if you feel unwell.';rows.append(hint);
++ const options=[['Comfort preset','preset',Object.keys(comfortPresets),Object.keys(comfortPresets)],...vrOptions];
++ for(const [title,prop,values,labels] of options){
++  const row=document.createElement('div');row.className='as-row';const name=document.createElement('strong');name.textContent=title+(prop==='preset'?' · '+presetName(vrPrefs):'');const opts=document.createElement('div');opts.className='as-options';
++  values.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.textContent=labels[i];b.setAttribute('aria-pressed',String((prop==='preset'?presetName(vrPrefs):vrPrefs[prop])===v));b.onclick=()=>{const scroll=d.scrollTop;updateComfort(prop,v);refresh(tab);d.scrollTop=scroll};opts.append(b)});
++  row.append(name,opts);rows.append(row)
++ }
++ return
++ }
+@@ -1505,0 +1588,8 @@
++ vrRoot=new A.TransformNode('XR locomotion root',scene);xr.camera.parent=vrRoot;
++ vignetteMesh=M.CreatePlane('Motion comfort vignette',{size:1.55},scene);
++ vignetteMesh.parent=xr.camera;vignetteMesh.position.set(0,0,.43);vignetteMesh.renderingGroupId=2;vignetteMesh.isPickable=false;
++ const vm=vignetteMesh.material=new A.StandardMaterial('Comfort vignette',scene);
++ const texture=new A.DynamicTexture('Soft peripheral mask',{width:512,height:512},scene,false);
++ const ctx=texture.getContext(),radial=ctx.createRadialGradient(256,256,66,256,256,220);
++ radial.addColorStop(0,'rgba(0,0,0,0)');radial.addColorStop(.55,'rgba(0,0,0,.7)');radial.addColorStop(1,'rgba(0,0,0,1)');ctx.fillStyle=radial;ctx.fillRect(0,0,512,512);texture.hasAlpha=true;texture.update();
++ vm.diffuseTexture=texture;vm.useAlphaFromDiffuseTexture=true;vm.disableLighting=true;vm.specularColor=C.Black();vm.backFaceCulling=false;vm.disableDepthWrite=true;vm.fogEnabled=false;vm.transparencyMode=A.Material.MATERIAL_ALPHABLEND;vignetteMesh.setEnabled(false);
+@@ -1513 +1603 @@
+- immersive=busy=false;board.setEnabled(false);hand.setEnabled(true);clearInput();
++ immersive=busy=false;board.setEnabled(false);hand.setEnabled(true);clearInput();rigState=null;resetVRMotion();vrRoot.position.setAll(0);vrRoot.rotation.setAll(0);
+@@ -1522,0 +1613 @@
++ vrRoot.position.setAll(0);vrRoot.rotation.setAll(0);
+@@ -1524 +1615 @@
+- immersive=true;hand.setEnabled(false);lastCell=lastYaw=null;viewMap=false;latched={};prior='';
++ immersive=true;hand.setEnabled(false);rigState=null;resetVRMotion();applyQuality();viewMap=false;latched={};prior='';lastMapPaint=-Infinity;
+@@ -1538 +1629 @@
+- if(session.visibilityState&&session.visibilityState!=='visible')return;
++ if(session.visibilityState&&session.visibilityState!=='visible'){resetVRMotion();return}
+@@ -1546 +1637 @@
+- if(settingsOpen){if(y)menuChoice=(menuChoice+y+8)%8;if(back){settingsOpen=false;menuChoice=0}else if(ok||x)adjustSetting(menuChoice,x||1);return}
++ if(settingsOpen){const count=settingsItems().length;if(y)menuChoice=(menuChoice+y+count)%count;if(back){settingsOpen=false;menuChoice=0}else if(ok||x)adjustSetting(menuChoice,x||1);return}
+@@ -1563,3 +1654,5 @@
+- if(map)viewMap=!viewMap;
+- if(vrPrefs.turn==='smooth'&&Math.abs(rawX)>.25){yaw+=rawX*vrPrefs.speed*Math.PI/180*dt;heading=Math.round(yaw*2/Math.PI)}
+- else if(vrPrefs.turn==='snap'&&x){heading=Math.round(yaw*2/Math.PI)+x;yaw+=x*Math.PI/2}
++ if(map){viewMap=!viewMap;lastMapPaint=-Infinity}
++ if(vrPrefs.turn==='smooth'){
++  vrTurnVelocity=turnVelocity(vrTurnVelocity,rawX,vrPrefs.speed,dt);
++  yaw+=vrTurnVelocity*Math.PI/180*dt;heading=Math.round(yaw*2/Math.PI)
++ }else if(x){yaw+=x*vrPrefs.snapAngle*Math.PI/180;heading=Math.round(yaw*2/Math.PI)}
+@@ -1570,3 +1663,2 @@
+- let forward=xr.camera.getForwardRay().direction;
+- let h=Math.round(Math.atan2(forward.x,forward.z)*2/Math.PI);
+- let old=heading;heading=h;let moved=begin(y<0?1:2);heading=old;if(moved&&vrPrefs.motion==='smooth')walk.ms=420
++ let h=Math.round(vrFacing()*2/Math.PI);
++ let old=heading;heading=h;let moved=begin(y<0?1:2);heading=old;if(moved&&vrPrefs.motion==='smooth'){walk.ms=420;walk.ease=true;walk.pace=vrPrefs.moveSpeed}
+@@ -1579,0 +1672,5 @@
++function localHeadYaw(){
++ const f=V.Forward().applyRotationQuaternion(xr.camera.rotationQuaternion);
++ return Math.atan2(f.x,f.z)
++}
++function vrFacing(){return rigState?localHeadYaw()+yaw-rigState.baseYaw:yaw}
+@@ -1581,7 +1678,17 @@
+- let c=xr.camera;if(!started&&lastCell!==hero)lastYaw=null;
+- if(vrPrefs.motion==='smooth'){let [a,b]=xy(hero,walk);c.position.set(a/60,.72,-b/60);lastCell=hero}else if(lastCell!==hero){c.position.set(hero%19+.5,.72,-Math.floor(hero/19)-.5);lastCell=hero}
+- if(lastYaw!==yaw){
+- let q=c.rotationQuaternion;
+- let delta=yaw-(lastYaw??Math.atan2(c.getForwardRay().direction.x,c.getForwardRay().direction.z));
+- q.copyFrom(A.Quaternion.RotationYawPitchRoll(delta,0,0).multiply(q));lastYaw=yaw
+- }
++ // Never write the XR camera pose: Babylon/WebXR owns it. Only move its parent.
++ const c=xr.camera;
++ const [a,b]=xy(hero,walk?.ease?walk:null);
++ const rig=comfortRig(rigState,c.position,localHeadYaw(),a/60,-b/60,yaw);
++ rigState=rig.state;vrRoot.rotation.y=rig.angle;vrRoot.position.set(rig.x,rig.y,rig.z);
++ vrRoot.computeWorldMatrix(true)
++}
++function paintVignette(){
++ if(!vignetteMesh)return;
++ const now=performance.now(),dt=Math.min(.05,Math.max(0,(now-(lastVignetteTime||now))/1000));lastVignetteTime=now;
++ const active=mode==='play'&&!settingsOpen&&!arsenal.open;
++ const moving=active&&!!walk?.ease,turning=active&&Math.abs(vrTurnVelocity)>1;
++ const target=(moving||turning)?vrPrefs.vignette/100*(moving&&turning?1:.84):0;
++ const step=dt*(target>vignetteAlpha?5:3);
++ vignetteAlpha+=Math.max(-step,Math.min(step,target-vignetteAlpha));
++ if(!active||!vrPrefs.vignette)vignetteAlpha=0;
++ vignetteMesh.material.alpha=vignetteAlpha;vignetteMesh.setEnabled(vignetteAlpha>.005)
+@@ -1703 +1810,11 @@
+- if(settingsOpen){label('VR Settings',120,46);settingsItems().forEach((v,i)=>{const y=185+i*57,c=i===menuChoice?'#7effdb':'#fff1cd';if(i>=3&&i<=6){const n=Number($('#slider-'+['music','effects','ambient','pulse'][i-3]).value);ctx.fillStyle=c;ctx.font='600 30px system-ui';ctx.textAlign='left';ctx.fillText((i===menuChoice?'› ':'')+v,100,y);ctx.fillStyle='#425553';ctx.fillRect(480,y-19,350,12);ctx.fillStyle=c;ctx.fillRect(480,y-19,350*n/100,12);ctx.beginPath();ctx.arc(480+350*n/100,y-13,11,0,Math.PI*2);ctx.fill()}else label((i===menuChoice?'›  ':'')+v,y,35,c)});label('Left stick: select · A / right stick: change · B: back',675,27)}
++ if(settingsOpen){
++  const rows=settingRows(),page=Math.floor(menuChoice/6),pages=Math.ceil(rows.length/6);
++  label('VR Settings · '+(page+1)+' / '+pages,120,46);
++  rows.slice(page*6,page*6+6).forEach((r,j)=>{
++   const i=page*6+j,y=198+j*70,sel=i===menuChoice,c=sel?'#7effdb':'#fff1cd';
++   if(sel){ctx.fillStyle='#183b38';ctx.fillRect(55,y-45,914,60)}
++   ctx.fillStyle=c;ctx.font='600 32px system-ui';ctx.textAlign='left';ctx.fillText((sel?'› ':'')+r.title,88,y,580);
++   if(r.value!==undefined){ctx.textAlign='right';ctx.fillText(r.value,936,y,310)}
++  });
++  label('Left stick: select · A / right stick: change · B: back',664,27)
++ }
+@@ -1712 +1829 @@
+- wrap(mode==='paused'?'Left stick up or down steps along the nearest corridor direction you face. Right stick turns 90°. X toggles the map. Y opens scrolls. K marks the key and G marks the gate.':$('#copy').textContent,310);
++ wrap(mode==='paused'?'Left stick up or down steps along the nearest corridor direction you face. Right stick turns using your settings. X toggles the map. Y opens scrolls. K marks the key and G marks the gate.':$('#copy').textContent,310);
+@@ -1727 +1844 @@
+-function loop(t){if(immersive&&xr.sessionManager.currentFrame)pads();
++function loop(t){if(immersive&&xr.sessionManager.currentFrame){if(!rigState)track();pads()}
+@@ -1731 +1848 @@
+- let delta=Math.min(96,elapsed);while(delta>0&&mode==='play'){let step=Math.min(delta,8);advance(step);delta-=step}
++ let delta=Math.min(96,elapsed)*(immersive?vrTimeScale(vrPrefs,walk):1);while(delta>0&&mode==='play'){let step=Math.min(delta,8);advance(step);delta-=step}
+--- a/roadmap.html
++++ b/roadmap.html
+@@ -91,0 +92 @@
++   <article class="card"><h3>VR comfort controls</h3><p>Comfort presets, adjustable movement pace and turning, peripheral vignette, headset-relative tracking and graphics options. Software-tested; awaiting comfort retesting on a physical headset.</p></article>
+--- /dev/null
++++ b/tests/vr-comfort-regression.cjs
+@@ -0,0 +1,42 @@
++// Standalone deterministic checks of the shipped VR preference and tracking code.
++const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
++let previous;
++for(const name of ['index.html','Avalon-VR.html']){
++ const html=fs.readFileSync(path.resolve(__dirname,'..',name),'utf8');
++ const src=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].at(-1)[1];
++ new vm.Script(src,{filename:name});
++ const part=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
++ const logic=part('const comfortPresets=','let vrPrefs=')+part('function xy(','function draw(');
++ if(previous)assert.equal(logic,previous,'both game editions share comfort logic');previous=logic;
++ vm.runInNewContext('const point=i=>[i*60,0];'+logic+`
++ function ok(v,msg){if(!v)throw Error(msg)}
++ function close(a,b){ok(Math.abs(a-b)<1e-8,a+' != '+b)}
++ const base=normalizeComfort(null);ok(presetName(base)==='Comfortable','fresh preset');ok(base.snapAngle===30&&base.motion==='snap','safe defaults');
++ const old=normalizeComfort({motion:'smooth',turn:'smooth',speed:120});ok(presetName(old)==='Balanced'&&old.speed===45,'legacy smooth choices migrate');
++ const mixed=normalizeComfort({motion:'snap',turn:'smooth'});ok(mixed.motion==='snap'&&mixed.turn==='smooth','mixed choices retained');
++ const saved=normalizeComfort({version:2,motion:'smooth',turn:'snap',snapAngle:15,moveSpeed:650,speed:30,vignette:0,quality:'High'});ok(saved.snapAngle===15&&saved.moveSpeed===650&&saved.vignette===0&&saved.speed===30,'custom saved values preserved');
++ const invalid=normalizeComfort({version:2,moveSpeed:0,speed:NaN,snapAngle:360,motion:'bad',quality:'bad'});ok(invalid.moveSpeed===1000&&invalid.speed===45&&invalid.snapAngle===30&&invalid.quality==='Performance','reject invalid values');
++ for(const p of Object.values(comfortPresets))ok(vrOptions.every(([,k,v])=>v.includes(p[k])),'valid preset');
++ close(vrTimeScale(base,null),1);close(vrTimeScale(old,null),420/850);
++ close(vrTimeScale(old,{ease:true,pace:1200}),420/1200);close(vrTimeScale(old,{ease:false}),1);
++ let last=-1;for(let i=0;i<=420;i++){const f=xy(0,{to:1,elapsed:i,ms:420,ease:true})[0];ok(f>=last,'monotonic movement');last=f}
++ close(last,60);close(xy(0,{to:1,elapsed:210,ms:420,ease:true})[0],30);ok(xy(0,{to:1,elapsed:10,ms:420,ease:true})[0]<60*10/420,'gradual acceleration');
++ close(xy(0,{to:1,elapsed:10,ms:420})[0],60*10/420);
++ let speed=0;for(let i=0;i<60;i++){speed=turnVelocity(speed,1,45,1/60);ok(speed<=45,'turn speed cap')}close(speed,45);
++ for(let i=0;i<60;i++)speed=turnVelocity(speed,0,45,1/60);close(speed,0);close(turnVelocity(0,.24,90,.05),0);ok(turnVelocity(0,1,90,.05)<90,'ease into turn');
++ const local={x:.3,y:.7,z:-.15};
++ const head=(r,p)=>{const v=rotateXZ(p.x,p.z,r.angle);return{x:r.x+v.x,y:r.y+p.y,z:r.z+v.z}};
++ let rig=comfortRig(null,local,.6,8.5,-4.5,Math.PI/2);
++ let h=head(rig,local);close(h.x,8.5);close(h.z,-4.5);close(h.y,.72);
++ const leaned={x:.4,y:.75,z:-.1};rig=comfortRig(rig.state,leaned,.8,8.5,-4.5,Math.PI/2);let before=head(rig,leaned);close(before.y,.77);
++ rig=comfortRig(rig.state,leaned,.8,8.5,-4.5,Math.PI);h=head(rig,leaned);close(h.x,before.x);close(h.z,before.z);close(h.y,before.y);
++ rig=comfortRig(rig.state,leaned,.8,9.5,-4.5,Math.PI);h=head(rig,leaned);close(h.x,before.x+1);close(h.z,before.z);
++ rig=comfortRig(null,leaned,.8,2.5,-1.5,0);h=head(rig,leaned);close(h.x,2.5);close(h.z,-1.5);close(h.y,.72);
++ `);
++ const track=part('function track(){','function paintVignette');
++ assert(!/c\.(position|rotationQuaternion)\.(set|copy|add|multiply)/.test(track),'tracking must not overwrite XR camera');
++ assert(src.includes('xr.camera.parent=vrRoot'));
++ assert(src.includes('n!==vrRoot')&&src.includes('m!==vignetteMesh?.material'),'level transitions preserve XR rig');
++ assert(src.includes('settingsItems().length')&&src.includes('rows.slice(page*6,page*6+6)'),'controller menu supports every setting');
++ console.log('PASS '+name+': preferences, timing, motion ramp, turn limits, tracked head pivot, level rig preservation, paged settings, script syntax');
++}
