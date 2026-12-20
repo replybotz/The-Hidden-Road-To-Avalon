@@ -1,0 +1,37 @@
+name: Validate and assemble guardian update
+on:
+  push:
+    branches: [staging/guardian-ai]
+    paths: ['.staging/guardian.patch']
+permissions:
+  contents: write
+jobs:
+  apply-and-test:
+    if: github.repository == 'replybotz/The-Hidden-Road-To-Avalon'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: staging/guardian-ai
+      - name: Apply exact patch and verify files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object index.html)" = 3165dd6898afc4e32e14ddd7e1a25d90e6daddc5
+          test "$(git hash-object Avalon-VR.html)" = 794af72bad2aa132623e75a321fbbfff06a0bd2a
+          test "$(git hash-object roadmap.html)" = dc69f0d3a35472c2616948b3252a1d4e9431e0e9
+          git apply --check --unidiff-zero .staging/guardian.patch
+          git apply --unidiff-zero .staging/guardian.patch
+          test "$(git hash-object index.html)" = f41841fecaabc988d5468787a3735e039c2125c3
+          test "$(git hash-object Avalon-VR.html)" = 4b8d5da390d0ac143d275ed9415adde380494202
+          test "$(git hash-object roadmap.html)" = 7b04c89cfd491cefa7003a34abb7acf38e2b434a
+          test "$(git hash-object README.md)" = cbd120d331ced488cbb18430c96c41be57482d1c
+          test "$(git hash-object AGENTS.md)" = 08f75cbefee022d633073798e320cdc3b9da3494
+          test "$(git hash-object tests/guardian-regression.cjs)" = 9bfcedba5a4b1f405393072d87a0c1346e76976b
+          node tests/guardian-regression.cjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html Avalon-VR.html roadmap.html README.md AGENTS.md tests/guardian-regression.cjs
+          git rm .staging/guardian.patch
+          git commit -m "Verified guardian AI update and deterministic tests"
+          git push origin HEAD:staging/guardian-ai
