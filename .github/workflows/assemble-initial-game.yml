@@ -1,0 +1,31 @@
+name: Assemble initial self-contained game files
+on:
+  push:
+    branches: [bootstrap/initial-game]
+    paths: ['.bootstrap/**']
+permissions:
+  contents: write
+jobs:
+  assemble:
+    if: github.repository == 'replybotz/The-Hidden-Road-To-Avalon'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: bootstrap/initial-game
+      - name: Assemble, verify and commit exact HTML files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f .bootstrap/index.00
+          test -f .bootstrap/Avalon-VR.00
+          cat .bootstrap/index.* > index.html
+          cat .bootstrap/Avalon-VR.* > Avalon-VR.html
+          test "$(git hash-object index.html)" = 3165dd6898afc4e32e14ddd7e1a25d90e6daddc5
+          test "$(git hash-object Avalon-VR.html)" = 794af72bad2aa132623e75a321fbbfff06a0bd2a
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html Avalon-VR.html
+          git rm -r .bootstrap
+          git commit -m "Assemble and verify original standalone game editions"
+          git push origin HEAD:bootstrap/initial-game
