@@ -27,6 +27,8 @@ Quest: use Play VR with a compatible headset. Left stick steps along the nearest
 
 Study the maze before moving. Guardians awaken on the first step. Find the key, reach the gate and recover the relic. You start with three lives and can carry up to three spells.
 
+Guardians use distinct patterns: Cŵn Annwn follows fading footprints, Cath Palug stalks and commits to a pounce, the Red Dragon rotates between gold caches and defends its territory, the Afanc ambushes from pools in a locked direction, and Twrch Trwyth charges along straight corridors. Watch the clear warnings in both Flat and VR and the gold warning rings on the map. Break sight, change corridors, and exploit recovery periods without touching the guardians. Early levels have slower patrols and a single telegraphed special attack at a time.
+
 The arrival, artifact reveal and merchant artwork are shared by flat and immersive VR. Instructions adapt to keyboard/touch or headset controllers.
 
 ## Licensing and source
@@ -36,5 +38,7 @@ Copyright 2026 Wolf Bishop. The original game code is offered under GNU AGPL-3.0
 The soundtrack, “Ode To Taranis” by Wolf Bishop, and the original artwork are included as game assets with separate rights. The game-code license does not separately grant rights to reuse them. The rights holder should confirm the terms for redistribution of the assets before distributing modified versions.
 
 ## Testing
+
+Run `node tests/guardian-regression.cjs` from the repository to check both game cores, creature-specific actions, committed attack directions, spell interruption, spawn spacing, randomized placement, and reachable objective routes across 20 deterministic layouts per level in each edition. No packages are required. These are simulated gameplay checks rather than human or headset playtests.
 
 Browser gameplay and transition checks do not substitute for testing on a physical Quest headset. Immersive VR remains experimental.
