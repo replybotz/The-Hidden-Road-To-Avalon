@@ -1188,8 +1188,21 @@ function xy(i,leg){
  let [x,y]=point(i);if(!leg)return [x,y];
  let [u,v]=point(leg.to),f=Math.min(1,leg.elapsed/leg.ms);
  // Short acceleration/braking ramps only for smooth VR legs; gameplay uses this same position.
- if(leg.ease){const r=.16;f=f<r?f*f/(2*r*(1-r)):f>1-r?1-(1-f)**2/(2*r*(1-r)):(f-r/2)/(1-r)}
+ if(leg.ease&&!leg.continuous){const r=.16;f=f<r?f*f/(2*r*(1-r)):f>1-r?1-(1-f)**2/(2*r*(1-r)):(f-r/2)/(1-r)}
  return [x+(u-x)*f,y+(v-y)*f]
+}
+// Smooth VR travels continuously across straight walkable cells. Integrate
+// position with a bounded acceleration/braking rate, not a new ease-in/out
+// at every cell. Simulation time still scales with the selected comfort pace.
+function smoothLegProgress(leg,dt,continues){
+ const remaining=Math.max(0,leg.ms-leg.elapsed),ramp=leg.ms*.16;
+ const target=continues?1:Math.min(1,Math.sqrt(2*remaining/ramp));
+ const previous=leg.rate||0,change=dt/ramp;
+ const next=previous+Math.max(-change,Math.min(change,target-previous));
+ leg.rate=next;
+ leg.elapsed+=dt*(previous+next)/2;
+ // Settle the final fraction of a braking leg without hanging short of a cell.
+ if(!continues&&leg.ms-leg.elapsed<=.02)leg.elapsed=Math.max(leg.elapsed,leg.ms);
 }
 function draw(t){render3D(t)}
 function direction(d){return compass[((heading%4)+4+(d===2?2:0))%4]}
@@ -1230,7 +1243,7 @@ function advance(dt){
    else if(!begin(held))held=null
   }
  }
- if(walk)walk.elapsed+=dt;
+ if(walk){if(walk.continuous)smoothLegProgress(walk,dt,canVRContinue(walk));else walk.elapsed+=dt}
  if(started&&spell!==4)for(let m of foes)if(!m.leg&&clock>=m.next)decide(m);
  let [x,y]=xy(hero,walk);
  for(let m of foes){
@@ -1242,7 +1255,7 @@ function advance(dt){
  }
  if(walk&&walk.elapsed>=walk.ms){
   scent.push({i:hero,at:clock});if(scent.length>24)scent.shift();
-  hero=walk.to;walk=null;
+  const completed=walk;hero=completed.to;walk=null;
   if(adjacent(hero).length>=3)repeatAfter=Math.max(repeatAfter,clock+175);
   if(pits.has(hero))return die('You stepped on the spikes.');
   if(hero===scrollCell){
@@ -1251,7 +1264,12 @@ function advance(dt){
   }
   if(loot.delete(hero)){gold+=50;ledger.coins+=50;saveLedger();note('+50 gold');chime('gold');hud()}
   if(hero===key){key=null;note('The gate is open.');chime('key');hud()}
-  if(hero===gate)surface()
+  if(hero===gate)surface();
+  // Run boundary effects exactly once, then carry residual movement into
+  // the next straight tile, rather than waiting for a new render frame.
+  if(mode==='play'&&completed.continuous&&canVRContinue(completed)){
+   beginVRStep(completed.direction,completed.rate,Math.max(0,completed.elapsed-completed.ms))
+  }
  }
 }
 const keys=['arrowleft','arrowup','arrowdown','arrowright','a','w','s','d'];
@@ -1530,14 +1548,14 @@ function comfortRig(state,local,localYaw,worldX,worldZ,yaw){
 }
 let vrPrefs=normalizeComfort(null);try{vrPrefs=normalizeComfort(JSON.parse(localStorage.getItem("avalonVRPrefs")||"null"))}catch{}
 let menuChoice=0,settingsOpen=false,quitConfirm=false,vrTime=0,menuReturn="intro";
-let xr,immersive=false,board,canvasVR,vrRoot,vignetteMesh,rigState=null,vrTurnVelocity=0,vignetteAlpha=0,lastVignetteTime=0,lastMapPaint=-Infinity,viewMap=false,choice=0,latched={},lastPaint=0,prior='',busy=false;
+let xr,immersive=false,board,canvasVR,vrRoot,vignetteMesh,rigState=null,vrTurnVelocity=0,vrWalkDirection=0,vignetteAlpha=0,lastVignetteTime=0,lastMapPaint=-Infinity,viewMap=false,choice=0,latched={},lastPaint=0,prior='',busy=false;
 const launch=$('#vr'),info=$('#copy');
 const audioOptions=[['Music','music'],['Effects','effects'],['Ambience','ambient'],['Heartbeat','pulse']];
 function savePrefs(){try{localStorage.setItem('avalonVRPrefs',JSON.stringify(vrPrefs))}catch{}}
 function applyQuality(){
  if(immersive&&xr.sessionManager.fixedFoveation!==null)xr.sessionManager.fixedFoveation={Performance:.65,Balanced:.35,High:0}[vrPrefs.quality]
 }
-function resetVRMotion(){vrTurnVelocity=0;vrTime=0;vignetteAlpha=0;if(vignetteMesh)vignetteMesh.setEnabled(false)}
+function resetVRMotion(){vrTurnVelocity=0;vrWalkDirection=0;vrTime=0;vignetteAlpha=0;if(walk?.continuous)walk.rate=0;if(vignetteMesh)vignetteMesh.setEnabled(false)}
 function updateComfort(key,val){
  if(key==='preset')Object.assign(vrPrefs,comfortPresets[val]);else vrPrefs[key]=val;
  resetVRMotion();applyQuality();savePrefs();prior=''
@@ -1624,7 +1642,18 @@ function edge(k,n){
  if(Math.abs(n)<.7||latched[k])return 0;
  latched[k]=true;return Math.sign(n)
 }
+function canVRContinue(leg){
+ return immersive&&mode==='play'&&vrPrefs.motion==='smooth'&&vrWalkDirection===leg.direction&&
+ free.has(leg.to+leg.direction)&&!(leg.to+leg.direction===gate&&key);
+}
+function beginVRStep(dir,rate=0,carry=0){
+ if(!dir)return false;
+ const old=heading;heading=compass.indexOf(dir);const moved=begin(1);heading=old;
+ if(moved){viewMap=false;Object.assign(walk,{ms:420,ease:true,continuous:true,direction:dir,rate,elapsed:carry,pace:vrPrefs.moveSpeed})}
+ return moved
+}
 function pads(){
+ vrWalkDirection=0;
  const session=xr.sessionManager.session;
  if(session.visibilityState&&session.visibilityState!=='visible'){resetVRMotion();return}
  let left,right;
@@ -1656,12 +1685,14 @@ function pads(){
   vrTurnVelocity=turnVelocity(vrTurnVelocity,rawX,vrPrefs.speed,dt);
   yaw+=vrTurnVelocity*Math.PI/180*dt;heading=Math.round(yaw*2/Math.PI)
  }else if(x){yaw+=x*vrPrefs.snapAngle*Math.PI/180;heading=Math.round(yaw*2/Math.PI)}
- if(walk||turn)return;
- if(vrPrefs.motion==='smooth')y=Math.abs(rawY)>.55?Math.sign(rawY):0;
- if(y){
- viewMap=false;
- let h=Math.round(vrFacing()*2/Math.PI);
- let old=heading;heading=h;let moved=begin(y<0?1:2);heading=old;if(moved&&vrPrefs.motion==='smooth'){walk.ms=420;walk.ease=true;walk.pace=vrPrefs.moveSpeed}
+ if(vrPrefs.motion==='smooth'){
+  y=Math.abs(rawY)>.55?Math.sign(rawY):0;
+  if(y){const h=Math.round(vrFacing()*2/Math.PI);vrWalkDirection=compass[((h%4)+4+(y>0?2:0))%4]}
+  if(walk||turn)return;
+  if(vrWalkDirection){viewMap=false;beginVRStep(vrWalkDirection)}
+ }else{
+  if(walk||turn)return;
+  if(y){viewMap=false;let h=Math.round(vrFacing()*2/Math.PI);let old=heading;heading=h;begin(y<0?1:2);heading=old}
  }
  }else if(ok||back&&mode==='paused'){
  if(mode==='arrival')reveal(true);
@@ -1782,12 +1813,16 @@ function paintInterlude(ctx,now){
 }
 
 function guide(){
- let now=performance.now(),state=mode+viewMap+choice+hero+gold+lives+key+settingsOpen+quitConfirm+menuChoice+JSON.stringify(vrPrefs);
- if(prior===state&&now-lastPaint<100)return;
+ const now=performance.now(),compact=mode==='play'&&!viewMap&&!film.open&&!arsenal.open;
+ const caption=clock<alertUntil?$('#danger').textContent:spell>=0?magicList[spell][0]+'  '+Math.ceil(remaining/1000)+'s':started?$('footer').textContent:'X map   ·   Y scrolls   ·   B pause';
+ const state=compact?JSON.stringify(['compact',level,lives,gold,!!key,caption]):
+  JSON.stringify([mode,viewMap,choice,hero,gold,lives,key,settingsOpen,quitConfirm,menuChoice,vrPrefs]);
+ // Compact HUD is static between visible text changes; no texture upload
+ // just because the player entered another maze cell or 100 ms elapsed.
+ if(prior===state&&(compact||now-lastPaint<100))return;
  lastPaint=now;prior=state;
  let ctx=canvasVR.getContext();
  if(film.open||arsenal.open){board.setEnabled(true);board.scaling.setAll(1);board.position.set(0,-.025,.76);paintInterlude(ctx,now);canvasVR.update();return}
- let compact=mode==='play'&&!viewMap;
  board.setEnabled(true);board.scaling.setAll(compact?.66:1);
  board.position.set(0,compact?-.113:-.025,.76);
  let label=(s,y,size=32,color='#fff1cd')=>{
@@ -1801,7 +1836,7 @@ function guide(){
  ctx.clearRect(0,0,1024,704);
  ctx.fillStyle='#071819ee';ctx.fillRect(0,542,1024,162);
  label(road[level-1][0]+'   ·   '+lives+' lives   ·   '+gold+' gold   ·   '+(key?'Find key':'Gate open'),608,44,'#ffd788');
- label(clock<alertUntil?$('#danger').textContent:spell>=0?magicList[spell][0]+'  '+Math.ceil(remaining/1000)+'s':started?$('footer').textContent:'X map   ·   Y scrolls   ·   B pause',672,39);
+ label(caption,672,39);
  canvasVR.update();return
  }
  ctx.fillStyle='#071819';ctx.fillRect(0,0,1024,704);
