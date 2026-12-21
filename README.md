@@ -47,4 +47,8 @@ Run `node tests/vr-comfort-regression.cjs` to verify comfort preferences, moveme
 
 Run `node tests/realm-architecture-regression.cjs` for visual-only profile, corridor orientation, clearance, and graphics-quality checks.
 
+VR startup now requests an XR-compatible WebGL context, waits for graphics restoration if the headset changes GPU contexts, and retries the render layer inside the same granted XR session. If entry fails, the main menu displays the actual error and allows another attempt. On startup, surface-detail shaders and soundtrack decoding are deferred. Performance and Balanced use reduced XR framebuffer sizes; High retains native scale.
+
+Run `node tests/vr-startup-regression.cjs` for simulated WebGL loss/recovery, layer construction, permission errors and ended-session behavior.
+
 Browser gameplay and transition checks do not substitute for testing on a physical Quest headset. Immersive VR remains experimental.
