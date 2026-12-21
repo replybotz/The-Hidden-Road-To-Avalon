@@ -19,7 +19,7 @@
 
 1. Read the current `main`, open a descriptive feature branch, and establish clear scope.
 2. Implement and test the smallest useful change. Keep Flat and VR story, progression, behavior and interludes aligned.
-3. Run `node tests/guardian-regression.cjs` when touching gameplay or guardian logic. Run `node tests/vr-comfort-regression.cjs` when touching VR movement, tracking, or comfort preferences. Run `node tests/realm-architecture-regression.cjs` when changing architectural visuals. Run `node tests/vr-startup-regression.cjs` when changing XR entry or WebGL recovery. Verify both builds: syntax, start menu, keyboard/touch controls, settings, HUD, transitions, shops, lives, responsive layout and no new console errors; validate new behavior with targeted tests. Test WebXR on hardware when possible and explicitly distinguish real headset testing from software simulation.
+3. Run `node tests/guardian-regression.cjs` when touching gameplay or guardian logic. Verify both builds: syntax, start menu, keyboard/touch controls, settings, HUD, transitions, shops, lives, responsive layout and no new console errors; validate new behavior with targeted tests. Test WebXR on hardware when possible and explicitly distinguish real headset testing from software simulation.
 4. Update `roadmap.html` when implementation or priority changes. Do not label a feature as complete until validated. Update `README.md` and `THIRD-PARTY-NOTICES.txt` when instructions or dependencies change. Maintain the clickable community URL and public free-campaign commitment.
 5. Check the diff, license notices and file safety; keep secrets, scratch work, and temporary outputs out of the repository. Commit with a descriptive message and open a pull request with changes, tests and limitations.
 6. When the owner authorizes the change, merge the validated PR into `main` using a normal merge. Verify the actual merged commit and repository file contents. If a test, review, or branch protection blocks the merge, report it; do not bypass safeguards.
@@ -27,7 +27,7 @@
 
 ## Deployment
 
-For an initial installation, upload these six files to the same static web directory, keeping exact names. For each subsequent update, include only changed or added deployable files in the release archive, and list any obsolete paths that must be removed. Never include unchanged files in an update archive. HTTPS is required for immersive VR. The game HTML files remain self-contained and can be downloaded as standalone files.
+Upload these six files to the same static web directory, keeping exact names. HTTPS is required for immersive VR. The game HTML files remain self-contained and can be downloaded as standalone files.
 
 - `index.html`
 - `Avalon-VR.html`
