@@ -1,0 +1,460 @@
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -22 +22 @@
+-3. Run `node tests/guardian-regression.cjs` when touching gameplay or guardian logic. Run `node tests/vr-comfort-regression.cjs` when touching VR movement, tracking, or comfort preferences. Run `node tests/realm-architecture-regression.cjs` when changing architectural visuals. Verify both builds: syntax, start menu, keyboard/touch controls, settings, HUD, transitions, shops, lives, responsive layout and no new console errors; validate new behavior with targeted tests. Test WebXR on hardware when possible and explicitly distinguish real headset testing from software simulation.
++3. Run `node tests/guardian-regression.cjs` when touching gameplay or guardian logic. Run `node tests/vr-comfort-regression.cjs` when touching VR movement, tracking, or comfort preferences. Run `node tests/realm-architecture-regression.cjs` when changing architectural visuals. Run `node tests/vr-startup-regression.cjs` when changing XR entry or WebGL recovery. Verify both builds: syntax, start menu, keyboard/touch controls, settings, HUD, transitions, shops, lives, responsive layout and no new console errors; validate new behavior with targeted tests. Test WebXR on hardware when possible and explicitly distinguish real headset testing from software simulation.
+--- a/Avalon-VR.html
++++ b/Avalon-VR.html
+@@ -303,3 +303,11 @@
+-  const soundtrackContext=ac;
+-  const soundtrackBytes=Uint8Array.from(atob(document.getElementById('taranis-track').textContent.trim()),c=>c.charCodeAt(0));
+-  soundtrackContext.decodeAudioData(soundtrackBytes.buffer).then(buffer=>{
++  // Decoding the embedded track is asynchronous; yield between base64 chunks so
++  // startup and the first headset frames remain responsive.
++  setTimeout(()=>loadSoundtrack(out,ac),0);
++ }catch(err){mix=null;$('#mixhelp').textContent='Audio unavailable in this browser.'}
++}
++async function loadSoundtrack(out,context){
++ try{
++  const enc=document.getElementById('taranis-track').textContent.trim(),pad=enc.endsWith('==')?2:enc.endsWith('=')?1:0;
++  const bytes=new Uint8Array(enc.length/4*3-pad);let offset=0;
++  for(let i=0;i<enc.length;i+=262144){
++   const raw=atob(enc.slice(i,i+262144));for(let j=0;j<raw.length;j++)bytes[offset++]=raw.charCodeAt(j);
+@@ -307,3 +315,8 @@
+-   out.trackBuffer=buffer;syncTaranis();
+-  }).catch(()=>{ $('#mixhelp').textContent='Background music could not be decoded.'; });
+- }catch(err){mix=null;$('#mixhelp').textContent='Audio unavailable in this browser.'}
++   if(i+262144<enc.length)await xrDelay(0)
++  }
++  const buffer=await context.decodeAudioData(bytes.buffer);
++  if(mix!==out)return;out.trackBuffer=buffer;syncTaranis()
++ }catch(e){if(mix===out)$('#mixhelp').textContent='Background music could not be decoded.'}
++}
++function unlockAudio(){
++ try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{})}catch{}
+@@ -789 +802 @@
+- mode='play';if(!started)study();$('aside').hidden=true;$('#pause').textContent='Pause';stamp=performance.now();listen();chime('enter')
++ mode='play';if(!immersive)applyQuality();if(!started)study();$('aside').hidden=true;$('#pause').textContent='Pause';stamp=performance.now();listen();chime('enter')
+@@ -843 +856,4 @@
+- engine=new A.Engine(cv,true,{preserveDrawingBuffer:false,stencil:false,adaptToDeviceRatio:false});
++ const xrCapable=isSecureContext&&!!navigator.xr;
++ engine=new A.Engine(cv,true,{preserveDrawingBuffer:false,stencil:false,adaptToDeviceRatio:false,xrCompatible:xrCapable,powerPreference:xrCapable?'default':'high-performance'});
++ engine.onContextLostObservable.add(()=>{graphicsLost=true;graphicsEpoch++;if(vrStarting)vrStatus('Graphics context changed. Recovering…')});
++ engine.onContextRestoredObservable.add(()=>{graphicsLost=false;if(vrStarting)vrStatus('Graphics restored. Finishing VR setup…')});
+@@ -944 +960 @@
+-let realmNormals=[];
++let realmNormals=[],realmNormalFailed=false;
+@@ -963 +979,9 @@
+- const detailed=!immersive||vrPrefs.quality==='High';
++ const detailed=!vrStarting&&!graphicsLost&&(immersive?vrPresented&&vrPrefs.quality==='High':mode!=='intro');
++ if(detailed&&!realmNormals.length&&!realmNormalFailed&&mats?.face&&mats?.floor){
++  try{
++   for(const [name,tile,strength] of [['face',4,4.8],['floor',5,3.2]]){
++    const m=mats[name],t=normalTexture(name+' relief',tiles[tile],strength);
++    t.uScale=m.diffuseTexture.uScale;t.vScale=m.diffuseTexture.vScale;t.level=.82;realmNormals.push([m,t])
++   }
++  }catch(e){releaseRealmNormals();realmNormalFailed=true;console.warn('Optional surface relief unavailable',e)}
++ }
+@@ -970 +994 @@
+- realmNormals=[]
++ realmNormals=[];realmNormalFailed=false
+@@ -982,4 +1005,0 @@
+- for(const [name,tile,strength] of [['face',4,4.8],['floor',5,3.2]]){
+-  const m=mats[name],t=normalTexture(name+' relief',tiles[tile],strength);
+-  t.uScale=m.diffuseTexture.uScale;t.vScale=m.diffuseTexture.vScale;t.level=.82;realmNormals.push([m,t])
+- }
+@@ -1496 +1516 @@
+-document.onvisibilitychange=()=>{if(document.hidden){if(mode==='play')pause();if(ac)ac.suspend().catch(()=>{})}else if(ac)ac.resume().catch(()=>{})};
++document.onvisibilitychange=()=>{if(busy||immersive)return;if(document.hidden){if(mode==='play')pause();if(ac)ac.suspend().catch(()=>{})}else if(ac)ac.resume().catch(()=>{})};
+@@ -1698,0 +1719 @@
++let graphicsLost=false,graphicsEpoch=0,vrStarting=false,vrPresented=false,xrTarget=null,vrAttempt=0;
+@@ -1700,0 +1722,63 @@
++function vrStatus(message){$('#vrAvailability').textContent=message}
++// Wait for both the browser's WebGL context and Babylon's rebuilt resources.
++// A compatibility switch can briefly lose the context while an XR session is granted.
++function xrDelay(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
++async function waitXRGraphics(gl,engineReady,sessionEnded,deadline,now=()=>performance.now(),sleep=xrDelay){
++ while(gl.isContextLost()||!engineReady()){
++  if(sessionEnded())throw Error('The headset closed the VR session while graphics were recovering.');
++  if(now()>=deadline)throw Error('WebGL did not recover. Close this tab, reopen the game in Quest Browser, and try again.');
++  await sleep(45)
++ }
++ if(sessionEnded())throw Error('The headset closed the VR session.');
++}
++// Run the compatibility negotiation only after permission has created the session.
++// Retry the SAME session after a context loss; never silently request a second session.
++async function xrCompatibleWithin(gl,deadline,now){
++ if(typeof gl.makeXRCompatible!=='function')return;
++ let timer;
++ try{
++  await Promise.race([Promise.resolve().then(()=>gl.makeXRCompatible()),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Headset graphics compatibility timed out. Select Play VR to retry.')),Math.max(0,deadline-now()))})])
++ }finally{clearTimeout(timer)}
++}
++async function recoverXRLayer(gl,session,options,hooks={}){
++ const now=hooks.now||(()=>performance.now()),sleep=hooks.sleep||xrDelay,ready=hooks.ready||(()=>true),epoch=hooks.epoch||(()=>0);
++ const layer=hooks.layer||((s,g,o)=>new XRWebGLLayer(s,g,o));
++ const status=hooks.status||(()=>{}),deadline=now()+15000;
++ let ended=false,last;
++ const onEnd=()=>{ended=true};
++ session.addEventListener('end',onEnd,{once:true});
++ try{
++  for(let attempt=0;attempt<3;attempt++){
++   await waitXRGraphics(gl,ready,()=>ended,deadline,now,sleep);
++   const before=epoch();
++   status(attempt?'Graphics restored. Reconnecting to headset…':'Preparing headset graphics…');
++   try{
++    await xrCompatibleWithin(gl,deadline,now);
++    // Compatibility may resolve before Babylon has finished reloading the GPU resources.
++    await waitXRGraphics(gl,ready,()=>ended,deadline,now,sleep);
++    return layer(session,gl,options)
++   }catch(e){
++    last=e;
++    const lost=gl.isContextLost()||!ready()||before!==epoch()||/context lost|lost webgl|context is lost/i.test(String(e?.message||e));
++    if(ended||!lost||attempt===2)throw e;
++    status('Graphics context changed. Waiting for recovery…');
++    await waitXRGraphics(gl,ready,()=>ended,deadline,now,sleep);
++    // Allow restore handlers to finish and avoid racing a just-queued loss event.
++    await sleep(90)
++   }
++  }
++  throw last||Error('Could not initialize headset graphics.');
++ }finally{session.removeEventListener('end',onEnd)}
++}
++function xrRenderTarget(){
++ const gl=cv.getContext('webgl2')||cv.getContext('webgl');
++ if(!gl)throw Error('No WebGL rendering context is available.');
++ const q=vrPrefs.quality,opts={alpha:true,depth:true,stencil:false,antialias:q!=='Performance',framebufferScaleFactor:q==='Performance'?.8:q==='Balanced'?.9:1};
++ return {canvasContext:gl,xrLayer:null,dispose(){this.xrLayer=null},
++  async initializeXRLayerAsync(session){
++   this.xrLayer=await recoverXRLayer(gl,session,opts,{ready:()=>!graphicsLost,epoch:()=>graphicsEpoch,status:vrStatus});
++   return this.xrLayer
++  }
++ }
++}
++
+@@ -1704,2 +1788,2 @@
+- setRealmQuality();
+- if(immersive&&xr.sessionManager.fixedFoveation!==null)xr.sessionManager.fixedFoveation={Performance:.65,Balanced:.35,High:0}[vrPrefs.quality]
++ try{setRealmQuality()}catch(e){console.warn('Optional surface detail unavailable',e)}
++ try{if(immersive&&xr.sessionManager.fixedFoveation!==null)xr.sessionManager.fixedFoveation={Performance:.65,Balanced:.35,High:0}[vrPrefs.quality]}catch(e){console.warn('Optional foveation unavailable',e)}
+@@ -1751 +1835,3 @@
+- if(!isSecureContext||!navigator.xr||!await navigator.xr.isSessionSupported('immersive-vr'))throw Error('Open this page over HTTPS in Quest Browser to enter VR.');
++ if(!isSecureContext)throw Error('VR requires HTTPS.');
++ if(!navigator.xr)throw Error('This browser does not expose WebXR.');
++ if(!await navigator.xr.isSessionSupported('immersive-vr'))throw Error('No immersive VR headset is available.');
+@@ -1770,2 +1856,5 @@
+- immersive=busy=false;board.setEnabled(false);hand.setEnabled(true);clearInput();rigState=null;resetVRMotion();vrRoot.position.setAll(0);vrRoot.rotation.setAll(0);setRealmQuality();
+- if(mode==='play')pause();launch.disabled=false;resize()
++ const wasStarting=vrStarting||!vrPresented;
++ immersive=busy=vrStarting=vrPresented=false;vrAttempt++;xrTarget?.dispose();xrTarget=null;
++ board.setEnabled(false);hand.setEnabled(true);clearInput();rigState=null;resetVRMotion();vrRoot.position.setAll(0);vrRoot.rotation.setAll(0);
++ if(mode==='play')pause();launch.disabled=false;launch.textContent='Play VR';resize();applyQuality();
++ vrStatus(wasStarting?'VR session closed before the first frame. Check the headset and select Play VR to retry.':'')
+@@ -1773,2 +1862,2 @@
+- launch.disabled=false;launch.textContent='Play VR';$('#vrAvailability').textContent='';
+- }catch(e){launch.disabled=true;launch.textContent='Play VR';launch.title=e.message||String(e);$('#vrAvailability').textContent='Immersive VR unavailable. Use a compatible headset and browser over HTTPS, or choose Play Flat.'}
++ launch.disabled=false;launch.textContent='Play VR';vrStatus('');
++ }catch(e){launch.disabled=true;launch.textContent='Play VR';launch.title=e.message||String(e);vrStatus('VR unavailable: '+(e.message||e)+' Open over HTTPS in Quest Browser, or choose Play Flat.')}
+@@ -1778 +1867,2 @@
+- busy=true;launch.disabled=true;soundInit();clearInput();
++ const attempt=++vrAttempt;busy=vrStarting=true;vrPresented=false;launch.disabled=true;launch.textContent='Starting VR…';vrStatus('Waiting for headset permission…');
++ clearInput();unlockAudio();
+@@ -1780,8 +1870,22 @@
+- vrRoot.position.setAll(0);vrRoot.rotation.setAll(0);
+- await xr.enterXRAsync('immersive-vr','local-floor');
+- immersive=true;hand.setEnabled(false);rigState=null;resetVRMotion();applyQuality();viewMap=false;latched={};prior='';lastMapPaint=-Infinity;
+- if(['intro','paused'].includes(mode))start();
+- xr.sessionManager.session.addEventListener('visibilitychange',()=>{
+- if(immersive&&xr.sessionManager.session.visibilityState!=='visible'&&mode==='play')pause()
+- });
+- }catch(e){busy=false;launch.disabled=false;info.textContent='Unable to enter VR. '+(e.message||e);if(xr.sessionManager.inXRSession)xr.exitXRAsync()}
++  applyQuality();vrRoot.position.setAll(0);vrRoot.rotation.setAll(0);
++  // Pass an explicit render target: the default one calls makeXRCompatible
++  // before the headset request and proceeds even when the context is lost.
++  xrTarget=xrRenderTarget();
++  await xr.enterXRAsync('immersive-vr','local-floor',xrTarget);
++  if(attempt!==vrAttempt)return;
++  immersive=true;hand.setEnabled(false);rigState=null;resetVRMotion();applyQuality();viewMap=false;latched={};prior='';lastMapPaint=-Infinity;
++  const session=xr.sessionManager.session;
++  session.addEventListener('visibilitychange',()=>{
++   if(immersive&&session.visibilityState!=='visible'&&mode==='play')pause();
++  });
++  if(['intro','paused'].includes(mode))start();
++  vrStatus('Waiting for the first headset frame…');
++ }catch(e){
++  console.warn('VR startup failed',e);
++  try{if(xr.sessionManager.inXRSession)await xr.exitXRAsync()}catch(exitError){console.warn('VR cleanup failed',exitError)}
++  immersive=busy=vrStarting=vrPresented=false;xrTarget?.dispose();xrTarget=null;
++  hand.setEnabled(true);board.setEnabled(false);rigState=null;resetVRMotion();
++  if(mode==='play')pause();launch.disabled=false;launch.textContent='Play VR';applyQuality();
++  const message=e?.message||String(e);
++  vrStatus('VR could not start: '+message+(graphicsLost?' Graphics are recovering; wait and retry.':' Select Play VR to retry.'));
++ }
+@@ -2010,2 +2114,8 @@
+-setup();resize();Promise.all([atlas.decode(),rock.decode(),facades.decode(),surfaces.decode(),lands.decode(),gifts.decode(),interludeMerchant.decode()]).then(prepare).catch(e=>{console.error(e);$('#copy').textContent='3D graphics failed to start. Open this file in a browser with WebGL 2 enabled.'});
+-function loop(t){if(immersive&&xr.sessionManager.currentFrame){if(!rigState)track();pads()}
++setup();resize();Promise.all([atlas.decode(),rock.decode(),facades.decode(),surfaces.decode(),lands.decode(),gifts.decode(),interludeMerchant.decode()]).then(prepare).catch(e=>{console.error(e);$('#copy').textContent='3D graphics failed to start: '+(e?.message||e)+'. Open this file in a browser with WebGL enabled.';vrStatus('Graphics initialization failed. Refresh the page to retry.');$('#enter').disabled=launch.disabled=true});
++function loop(t){
++ if(graphicsLost){stamp=t;return}
++ const first=immersive&&!vrPresented&&!!xr.sessionManager.currentFrame;
++ if(immersive){
++  if(!xr.sessionManager.currentFrame){stamp=t;return}
++  if(!rigState)track();pads()
++ }
+@@ -2020,0 +2131 @@
++ if(first&&immersive){vrPresented=true;vrStarting=false;vrStatus('');launch.textContent='Play VR';setTimeout(()=>{if(immersive&&vrPresented)applyQuality()},700)}
+--- a/README.md
++++ b/README.md
+@@ -49,0 +50,4 @@
++VR startup now requests an XR-compatible WebGL context, waits for graphics restoration if the headset changes GPU contexts, and retries the render layer inside the same granted XR session. If entry fails, the main menu displays the actual error and allows another attempt. On startup, surface-detail shaders and soundtrack decoding are deferred. Performance and Balanced use reduced XR framebuffer sizes; High retains native scale.
++
++Run `node tests/vr-startup-regression.cjs` for simulated WebGL loss/recovery, layer construction, permission errors and ended-session behavior.
++
+--- a/index.html
++++ b/index.html
+@@ -303,3 +303,11 @@
+-  const soundtrackContext=ac;
+-  const soundtrackBytes=Uint8Array.from(atob(document.getElementById('taranis-track').textContent.trim()),c=>c.charCodeAt(0));
+-  soundtrackContext.decodeAudioData(soundtrackBytes.buffer).then(buffer=>{
++  // Decoding the embedded track is asynchronous; yield between base64 chunks so
++  // startup and the first headset frames remain responsive.
++  setTimeout(()=>loadSoundtrack(out,ac),0);
++ }catch(err){mix=null;$('#mixhelp').textContent='Audio unavailable in this browser.'}
++}
++async function loadSoundtrack(out,context){
++ try{
++  const enc=document.getElementById('taranis-track').textContent.trim(),pad=enc.endsWith('==')?2:enc.endsWith('=')?1:0;
++  const bytes=new Uint8Array(enc.length/4*3-pad);let offset=0;
++  for(let i=0;i<enc.length;i+=262144){
++   const raw=atob(enc.slice(i,i+262144));for(let j=0;j<raw.length;j++)bytes[offset++]=raw.charCodeAt(j);
+@@ -307,3 +315,8 @@
+-   out.trackBuffer=buffer;syncTaranis();
+-  }).catch(()=>{ $('#mixhelp').textContent='Background music could not be decoded.'; });
+- }catch(err){mix=null;$('#mixhelp').textContent='Audio unavailable in this browser.'}
++   if(i+262144<enc.length)await xrDelay(0)
++  }
++  const buffer=await context.decodeAudioData(bytes.buffer);
++  if(mix!==out)return;out.trackBuffer=buffer;syncTaranis()
++ }catch(e){if(mix===out)$('#mixhelp').textContent='Background music could not be decoded.'}
++}
++function unlockAudio(){
++ try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{})}catch{}
+@@ -789 +802 @@
+- mode='play';if(!started)study();$('aside').hidden=true;$('#pause').textContent='Pause';stamp=performance.now();listen();chime('enter')
++ mode='play';if(!immersive)applyQuality();if(!started)study();$('aside').hidden=true;$('#pause').textContent='Pause';stamp=performance.now();listen();chime('enter')
+@@ -843 +856,4 @@
+- engine=new A.Engine(cv,true,{preserveDrawingBuffer:false,stencil:false,adaptToDeviceRatio:false});
++ const xrCapable=isSecureContext&&!!navigator.xr;
++ engine=new A.Engine(cv,true,{preserveDrawingBuffer:false,stencil:false,adaptToDeviceRatio:false,xrCompatible:xrCapable,powerPreference:xrCapable?'default':'high-performance'});
++ engine.onContextLostObservable.add(()=>{graphicsLost=true;graphicsEpoch++;if(vrStarting)vrStatus('Graphics context changed. Recovering…')});
++ engine.onContextRestoredObservable.add(()=>{graphicsLost=false;if(vrStarting)vrStatus('Graphics restored. Finishing VR setup…')});
+@@ -944 +960 @@
+-let realmNormals=[];
++let realmNormals=[],realmNormalFailed=false;
+@@ -963 +979,9 @@
+- const detailed=!immersive||vrPrefs.quality==='High';
++ const detailed=!vrStarting&&!graphicsLost&&(immersive?vrPresented&&vrPrefs.quality==='High':mode!=='intro');
++ if(detailed&&!realmNormals.length&&!realmNormalFailed&&mats?.face&&mats?.floor){
++  try{
++   for(const [name,tile,strength] of [['face',4,4.8],['floor',5,3.2]]){
++    const m=mats[name],t=normalTexture(name+' relief',tiles[tile],strength);
++    t.uScale=m.diffuseTexture.uScale;t.vScale=m.diffuseTexture.vScale;t.level=.82;realmNormals.push([m,t])
++   }
++  }catch(e){releaseRealmNormals();realmNormalFailed=true;console.warn('Optional surface relief unavailable',e)}
++ }
+@@ -970 +994 @@
+- realmNormals=[]
++ realmNormals=[];realmNormalFailed=false
+@@ -982,4 +1005,0 @@
+- for(const [name,tile,strength] of [['face',4,4.8],['floor',5,3.2]]){
+-  const m=mats[name],t=normalTexture(name+' relief',tiles[tile],strength);
+-  t.uScale=m.diffuseTexture.uScale;t.vScale=m.diffuseTexture.vScale;t.level=.82;realmNormals.push([m,t])
+- }
+@@ -1496 +1516 @@
+-document.onvisibilitychange=()=>{if(document.hidden){if(mode==='play')pause();if(ac)ac.suspend().catch(()=>{})}else if(ac)ac.resume().catch(()=>{})};
++document.onvisibilitychange=()=>{if(busy||immersive)return;if(document.hidden){if(mode==='play')pause();if(ac)ac.suspend().catch(()=>{})}else if(ac)ac.resume().catch(()=>{})};
+@@ -1698,0 +1719 @@
++let graphicsLost=false,graphicsEpoch=0,vrStarting=false,vrPresented=false,xrTarget=null,vrAttempt=0;
+@@ -1700,0 +1722,63 @@
++function vrStatus(message){$('#vrAvailability').textContent=message}
++// Wait for both the browser's WebGL context and Babylon's rebuilt resources.
++// A compatibility switch can briefly lose the context while an XR session is granted.
++function xrDelay(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
++async function waitXRGraphics(gl,engineReady,sessionEnded,deadline,now=()=>performance.now(),sleep=xrDelay){
++ while(gl.isContextLost()||!engineReady()){
++  if(sessionEnded())throw Error('The headset closed the VR session while graphics were recovering.');
++  if(now()>=deadline)throw Error('WebGL did not recover. Close this tab, reopen the game in Quest Browser, and try again.');
++  await sleep(45)
++ }
++ if(sessionEnded())throw Error('The headset closed the VR session.');
++}
++// Run the compatibility negotiation only after permission has created the session.
++// Retry the SAME session after a context loss; never silently request a second session.
++async function xrCompatibleWithin(gl,deadline,now){
++ if(typeof gl.makeXRCompatible!=='function')return;
++ let timer;
++ try{
++  await Promise.race([Promise.resolve().then(()=>gl.makeXRCompatible()),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Headset graphics compatibility timed out. Select Play VR to retry.')),Math.max(0,deadline-now()))})])
++ }finally{clearTimeout(timer)}
++}
++async function recoverXRLayer(gl,session,options,hooks={}){
++ const now=hooks.now||(()=>performance.now()),sleep=hooks.sleep||xrDelay,ready=hooks.ready||(()=>true),epoch=hooks.epoch||(()=>0);
++ const layer=hooks.layer||((s,g,o)=>new XRWebGLLayer(s,g,o));
++ const status=hooks.status||(()=>{}),deadline=now()+15000;
++ let ended=false,last;
++ const onEnd=()=>{ended=true};
++ session.addEventListener('end',onEnd,{once:true});
++ try{
++  for(let attempt=0;attempt<3;attempt++){
++   await waitXRGraphics(gl,ready,()=>ended,deadline,now,sleep);
++   const before=epoch();
++   status(attempt?'Graphics restored. Reconnecting to headset…':'Preparing headset graphics…');
++   try{
++    await xrCompatibleWithin(gl,deadline,now);
++    // Compatibility may resolve before Babylon has finished reloading the GPU resources.
++    await waitXRGraphics(gl,ready,()=>ended,deadline,now,sleep);
++    return layer(session,gl,options)
++   }catch(e){
++    last=e;
++    const lost=gl.isContextLost()||!ready()||before!==epoch()||/context lost|lost webgl|context is lost/i.test(String(e?.message||e));
++    if(ended||!lost||attempt===2)throw e;
++    status('Graphics context changed. Waiting for recovery…');
++    await waitXRGraphics(gl,ready,()=>ended,deadline,now,sleep);
++    // Allow restore handlers to finish and avoid racing a just-queued loss event.
++    await sleep(90)
++   }
++  }
++  throw last||Error('Could not initialize headset graphics.');
++ }finally{session.removeEventListener('end',onEnd)}
++}
++function xrRenderTarget(){
++ const gl=cv.getContext('webgl2')||cv.getContext('webgl');
++ if(!gl)throw Error('No WebGL rendering context is available.');
++ const q=vrPrefs.quality,opts={alpha:true,depth:true,stencil:false,antialias:q!=='Performance',framebufferScaleFactor:q==='Performance'?.8:q==='Balanced'?.9:1};
++ return {canvasContext:gl,xrLayer:null,dispose(){this.xrLayer=null},
++  async initializeXRLayerAsync(session){
++   this.xrLayer=await recoverXRLayer(gl,session,opts,{ready:()=>!graphicsLost,epoch:()=>graphicsEpoch,status:vrStatus});
++   return this.xrLayer
++  }
++ }
++}
++
+@@ -1704,2 +1788,2 @@
+- setRealmQuality();
+- if(immersive&&xr.sessionManager.fixedFoveation!==null)xr.sessionManager.fixedFoveation={Performance:.65,Balanced:.35,High:0}[vrPrefs.quality]
++ try{setRealmQuality()}catch(e){console.warn('Optional surface detail unavailable',e)}
++ try{if(immersive&&xr.sessionManager.fixedFoveation!==null)xr.sessionManager.fixedFoveation={Performance:.65,Balanced:.35,High:0}[vrPrefs.quality]}catch(e){console.warn('Optional foveation unavailable',e)}
+@@ -1751 +1835,3 @@
+- if(!isSecureContext||!navigator.xr||!await navigator.xr.isSessionSupported('immersive-vr'))throw Error('Open this page over HTTPS in Quest Browser to enter VR.');
++ if(!isSecureContext)throw Error('VR requires HTTPS.');
++ if(!navigator.xr)throw Error('This browser does not expose WebXR.');
++ if(!await navigator.xr.isSessionSupported('immersive-vr'))throw Error('No immersive VR headset is available.');
+@@ -1770,2 +1856,5 @@
+- immersive=busy=false;board.setEnabled(false);hand.setEnabled(true);clearInput();rigState=null;resetVRMotion();vrRoot.position.setAll(0);vrRoot.rotation.setAll(0);setRealmQuality();
+- if(mode==='play')pause();launch.disabled=false;resize()
++ const wasStarting=vrStarting||!vrPresented;
++ immersive=busy=vrStarting=vrPresented=false;vrAttempt++;xrTarget?.dispose();xrTarget=null;
++ board.setEnabled(false);hand.setEnabled(true);clearInput();rigState=null;resetVRMotion();vrRoot.position.setAll(0);vrRoot.rotation.setAll(0);
++ if(mode==='play')pause();launch.disabled=false;launch.textContent='Play VR';resize();applyQuality();
++ vrStatus(wasStarting?'VR session closed before the first frame. Check the headset and select Play VR to retry.':'')
+@@ -1773,2 +1862,2 @@
+- launch.disabled=false;launch.textContent='Play VR';$('#vrAvailability').textContent='';
+- }catch(e){launch.disabled=true;launch.textContent='Play VR';launch.title=e.message||String(e);$('#vrAvailability').textContent='Immersive VR unavailable. Use a compatible headset and browser over HTTPS, or choose Play Flat.'}
++ launch.disabled=false;launch.textContent='Play VR';vrStatus('');
++ }catch(e){launch.disabled=true;launch.textContent='Play VR';launch.title=e.message||String(e);vrStatus('VR unavailable: '+(e.message||e)+' Open over HTTPS in Quest Browser, or choose Play Flat.')}
+@@ -1778 +1867,2 @@
+- busy=true;launch.disabled=true;soundInit();clearInput();
++ const attempt=++vrAttempt;busy=vrStarting=true;vrPresented=false;launch.disabled=true;launch.textContent='Starting VR…';vrStatus('Waiting for headset permission…');
++ clearInput();unlockAudio();
+@@ -1780,8 +1870,22 @@
+- vrRoot.position.setAll(0);vrRoot.rotation.setAll(0);
+- await xr.enterXRAsync('immersive-vr','local-floor');
+- immersive=true;hand.setEnabled(false);rigState=null;resetVRMotion();applyQuality();viewMap=false;latched={};prior='';lastMapPaint=-Infinity;
+- if(['intro','paused'].includes(mode))start();
+- xr.sessionManager.session.addEventListener('visibilitychange',()=>{
+- if(immersive&&xr.sessionManager.session.visibilityState!=='visible'&&mode==='play')pause()
+- });
+- }catch(e){busy=false;launch.disabled=false;info.textContent='Unable to enter VR. '+(e.message||e);if(xr.sessionManager.inXRSession)xr.exitXRAsync()}
++  applyQuality();vrRoot.position.setAll(0);vrRoot.rotation.setAll(0);
++  // Pass an explicit render target: the default one calls makeXRCompatible
++  // before the headset request and proceeds even when the context is lost.
++  xrTarget=xrRenderTarget();
++  await xr.enterXRAsync('immersive-vr','local-floor',xrTarget);
++  if(attempt!==vrAttempt)return;
++  immersive=true;hand.setEnabled(false);rigState=null;resetVRMotion();applyQuality();viewMap=false;latched={};prior='';lastMapPaint=-Infinity;
++  const session=xr.sessionManager.session;
++  session.addEventListener('visibilitychange',()=>{
++   if(immersive&&session.visibilityState!=='visible'&&mode==='play')pause();
++  });
++  if(['intro','paused'].includes(mode))start();
++  vrStatus('Waiting for the first headset frame…');
++ }catch(e){
++  console.warn('VR startup failed',e);
++  try{if(xr.sessionManager.inXRSession)await xr.exitXRAsync()}catch(exitError){console.warn('VR cleanup failed',exitError)}
++  immersive=busy=vrStarting=vrPresented=false;xrTarget?.dispose();xrTarget=null;
++  hand.setEnabled(true);board.setEnabled(false);rigState=null;resetVRMotion();
++  if(mode==='play')pause();launch.disabled=false;launch.textContent='Play VR';applyQuality();
++  const message=e?.message||String(e);
++  vrStatus('VR could not start: '+message+(graphicsLost?' Graphics are recovering; wait and retry.':' Select Play VR to retry.'));
++ }
+@@ -2010,2 +2114,8 @@
+-setup();resize();Promise.all([atlas.decode(),rock.decode(),facades.decode(),surfaces.decode(),lands.decode(),gifts.decode(),interludeMerchant.decode()]).then(prepare).catch(e=>{console.error(e);$('#copy').textContent='3D graphics failed to start. Open this file in a browser with WebGL 2 enabled.'});
+-function loop(t){if(immersive&&xr.sessionManager.currentFrame){if(!rigState)track();pads()}
++setup();resize();Promise.all([atlas.decode(),rock.decode(),facades.decode(),surfaces.decode(),lands.decode(),gifts.decode(),interludeMerchant.decode()]).then(prepare).catch(e=>{console.error(e);$('#copy').textContent='3D graphics failed to start: '+(e?.message||e)+'. Open this file in a browser with WebGL enabled.';vrStatus('Graphics initialization failed. Refresh the page to retry.');$('#enter').disabled=launch.disabled=true});
++function loop(t){
++ if(graphicsLost){stamp=t;return}
++ const first=immersive&&!vrPresented&&!!xr.sessionManager.currentFrame;
++ if(immersive){
++  if(!xr.sessionManager.currentFrame){stamp=t;return}
++  if(!rigState)track();pads()
++ }
+@@ -2020,0 +2131 @@
++ if(first&&immersive){vrPresented=true;vrStarting=false;vrStatus('');launch.textContent='Play VR';setTimeout(()=>{if(immersive&&vrPresented)applyQuality()},700)}
+--- a/roadmap.html
++++ b/roadmap.html
+@@ -92 +92 @@
+-   <article class="card"><h3>VR comfort controls</h3><p>Comfort presets, adjustable movement pace and turning, peripheral vignette, headset-relative tracking and graphics options. Software-tested; awaiting comfort retesting on a physical headset.</p></article>
++   <article class="card"><h3>VR comfort controls</h3><p>Comfort presets, adjustable movement pace and turning, peripheral vignette, headset-relative tracking and graphics options. Software-tested; awaiting comfort retesting on a physical headset. VR startup includes WebGL context recovery and clearer error reporting; headset verification pending.</p></article>
+--- a/tests/realm-architecture-regression.cjs
++++ b/tests/realm-architecture-regression.cjs
+@@ -36 +36 @@
+- assert(src.includes("const detailed=!immersive||vrPrefs.quality==='High'"),'normal maps gated by VR quality');
++ assert(src.includes("const detailed=!vrStarting&&!graphicsLost&&(immersive?vrPresented&&vrPrefs.quality==='High':mode!=='intro')"),'normal maps gated by VR readiness and quality');
+--- /dev/null
++++ b/tests/vr-startup-regression.cjs
+@@ -0,0 +1,35 @@
++// Test the exact shipped recovery functions without a headset or a browser.
++const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
++async function main(){
++ let previous;
++ for(const name of ['index.html','Avalon-VR.html']){
++  const s=[...fs.readFileSync(path.resolve(__dirname,'..',name),'utf8').matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].at(-1)[1];
++  new vm.Script(s,{filename:name});
++  const core=s.slice(s.indexOf('function xrDelay('),s.indexOf('function xrRenderTarget('));
++  if(previous)assert.equal(core,previous);previous=core;
++  const run=vm.runInNewContext(core+';recoverXRLayer',{setTimeout,clearTimeout,performance});
++  const session=()=>{let listeners=new Map();return {addEventListener(k,fn){listeners.set(k,fn)},removeEventListener(k){listeners.delete(k)},end(){listeners.get('end')?.()},listeners}};
++  let clock=0,epoch=0,lost=false,engineReady=true,calls=0,constructed=0,active=session();
++  const gl={isContextLost:()=>lost,async makeXRCompatible(){calls++;if(calls===1){lost=true;engineReady=false;epoch++;throw Error('context lost')}}};
++  const opts={antialias:false,framebufferScaleFactor:.8};
++  const result=await run(gl,active,opts,{now:()=>clock,sleep:async ms=>{clock+=ms;if(clock>=135)lost=false;if(clock>=180)engineReady=true},ready:()=>engineReady,epoch:()=>epoch,
++   layer:(s,g,o)=>{assert.equal(s,active);assert.equal(g,gl);assert.equal(o,opts);assert(!lost&&engineReady);constructed++;return 'layer'}});
++  assert.equal(result,'layer');assert.equal(calls,2);assert.equal(constructed,1);assert.equal(active.listeners.size,0);
++  // A race during layer creation must not abort the granted session if recovery is possible.
++  clock=0;calls=0;constructed=0;lost=false;engineReady=true;active=session();
++  gl.makeXRCompatible=async()=>{calls++};
++  await run(gl,active,opts,{now:()=>clock,sleep:async ms=>{clock+=ms;if(clock>=100){lost=false;engineReady=true}},ready:()=>engineReady,epoch:()=>epoch,layer:()=>{if(++constructed===1){lost=true;engineReady=false;epoch++;throw Error('Cannot create an XRWebGLLayer with a lost WebGL context')}return 'recovered'}});
++  assert.equal(constructed,2);assert.equal(calls,2);assert.equal(active.listeners.size,0);
++  // Permission and other unrelated errors propagate immediately; no repeated session requests.
++  calls=0;gl.makeXRCompatible=async()=>{calls++;throw Error('NotAllowedError: denied')};active=session();
++  await assert.rejects(run(gl,active,opts,{layer:()=>{throw Error('unexpected layer')}}),/denied/);assert.equal(calls,1);
++  // A closed session or unrecoverable GPU context must stop with an actionable error.
++  clock=0;lost=true;active=session();
++  await assert.rejects(run(gl,active,opts,{now:()=>clock,sleep:async ms=>{clock+=ms;if(clock>90)active.end()},layer:()=>{throw Error('unexpected layer')}}),/closed/);
++  clock=0;active=session();
++  await assert.rejects(run(gl,active,opts,{now:()=>clock,sleep:async ms=>{clock+=ms},layer:()=>{throw Error('unexpected layer')}}),/did not recover/);assert.equal(active.listeners.size,0);
++  assert(s.includes('xrCompatible:xrCapable'));assert(s.includes("await xr.enterXRAsync('immersive-vr','local-floor',xrTarget)"));assert(s.includes('engine.onContextRestoredObservable.add'));assert(s.includes('if(busy||immersive)return;if(document.hidden)'));
++  console.log('PASS '+name+': recovery waits for browser and Babylon, retries same session, handles layer race, stops on permission denial, closed session and timeout');
++ }
++}
++main().catch(e=>{console.error(e);process.exitCode=1});

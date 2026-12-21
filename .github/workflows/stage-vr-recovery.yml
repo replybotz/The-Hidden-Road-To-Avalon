@@ -1,0 +1,41 @@
+name: Verify and stage VR startup recovery
+on:
+  push:
+    branches: ['staging/vr-startup-recovery']
+    paths: ['.staging/xr-fix.patch']
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Apply exact verified changes
+        run: |
+          set -euo pipefail
+          test "$(git hash-object 'AGENTS.md')" = '8a471f2df9eb98274283e98c6d2c80ea07a04de7'
+          test "$(git hash-object 'Avalon-VR.html')" = 'e17cf051f84f20617964565daec8c22d8e70aa5e'
+          test "$(git hash-object 'README.md')" = '465e48f2b49476902ce277419e0b5f0652b8e983'
+          test "$(git hash-object 'index.html')" = 'a4c1c7a1e492e2b175408f7160b384b3f331bd83'
+          test "$(git hash-object 'roadmap.html')" = '70363b229ecaea6e33e8627f432adc88f5e4fd01'
+          test "$(git hash-object 'tests/realm-architecture-regression.cjs')" = '913d62eeeacb134fb6539e6747eaeb8a22ef0306'
+          test ! -e 'tests/vr-startup-regression.cjs'
+          git apply --check --unidiff-zero .staging/xr-fix.patch
+          git apply --unidiff-zero .staging/xr-fix.patch
+          test "$(git hash-object 'AGENTS.md')" = 'be666d188270969818ebd4037548e486370efdd0'
+          test "$(git hash-object 'Avalon-VR.html')" = 'ef1fefb6941cff58e45199e645d3f24de054d055'
+          test "$(git hash-object 'README.md')" = 'a14c97557f0e4055c540629451af9b865d28e37c'
+          test "$(git hash-object 'index.html')" = '5aff0c1775fb4a98aee31596b1f183089b532be3'
+          test "$(git hash-object 'roadmap.html')" = 'b30d0dd822affdfe389800584c4a3c0f56409e61'
+          test "$(git hash-object 'tests/realm-architecture-regression.cjs')" = '51b049f06e661610960768d57fe050bc16c57f06'
+          test "$(git hash-object 'tests/vr-startup-regression.cjs')" = '9fe073d804cdec9f86c403405086988e2d85f047'
+          node tests/guardian-regression.cjs
+          node tests/vr-comfort-regression.cjs
+          node tests/realm-architecture-regression.cjs
+          node tests/vr-startup-regression.cjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add 'AGENTS.md' 'Avalon-VR.html' 'README.md' 'index.html' 'roadmap.html' 'tests/realm-architecture-regression.cjs' 'tests/vr-startup-regression.cjs'
+          git rm .staging/xr-fix.patch
+          git commit -m "Stage verified VR startup recovery"
+          git push origin HEAD:staging/vr-startup-recovery
