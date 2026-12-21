@@ -23,11 +23,11 @@
 4. Update `roadmap.html` when implementation or priority changes. Do not label a feature as complete until validated. Update `README.md` and `THIRD-PARTY-NOTICES.txt` when instructions or dependencies change. Maintain the clickable community URL and public free-campaign commitment.
 5. Check the diff, license notices and file safety; keep secrets, scratch work, and temporary outputs out of the repository. Commit with a descriptive message and open a pull request with changes, tests and limitations.
 6. When the owner authorizes the change, merge the validated PR into `main` using a normal merge. Verify the actual merged commit and repository file contents. If a test, review, or branch protection blocks the merge, report it; do not bypass safeguards.
-7. Prepare the deployable files from the verified merged revision, with the exact filenames below. Do not deploy directly to the live server without explicit authorization. Report the PR and relevant testing limitations; provide the owner a ready-to-upload archive or changed files.
+7. Prepare the deployable files from the verified merged revision, with the exact filenames below. Do not deploy directly to production without explicit authorization. Once the owner has validated a dry run and opted in by setting the repository variable `AVALON_DEPLOY_ENABLED=true`, a validated merge to main authorizes the SFTP workflow to publish the six allowlisted files only when their hashes differ. Keep automatic deployment disabled until that opt-in; run tests before accessing credentials and never log or commit secrets. Report the PR, deployment outcome and hardware testing limitations. Offer a changed-file-only archive if deployment is disabled or unsuccessful.
 
 ## Deployment
 
-Upload these six files to the same static web directory, keeping exact names. HTTPS is required for immersive VR. The game HTML files remain self-contained and can be downloaded as standalone files.
+For initial manual deployment or automatic SFTP deployment, use these six allowlisted files in the same static web directory, keeping exact names. For subsequent manual updates, include only changed deployable files. HTTPS is required for immersive VR. The game HTML files remain self-contained and can be downloaded as standalone files.
 
 - `index.html`
 - `Avalon-VR.html`

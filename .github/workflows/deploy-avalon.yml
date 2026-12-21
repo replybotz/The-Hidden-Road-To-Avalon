@@ -1,0 +1,53 @@
+name: Deploy Avalon via SFTP
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Compare files only (no server writes)"
+        type: boolean
+        required: true
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: avalon-production-sftp
+  cancel-in-progress: false
+
+jobs:
+  validate-and-deploy:
+    # Automatic production deployment is disabled until the owner explicitly
+    # creates the repository variable and sets it to true. Manual runs use main.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.AVALON_DEPLOY_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out current main
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Validate game and deployment logic
+        run: |
+          set -euo pipefail
+          for test in tests/*-regression.cjs; do node "$test"; done
+          python3 -m unittest discover -s tests -p 'test_deploy_sftp.py'
+      - name: Install pinned SFTP client
+        run: |
+          python3 -m venv "$RUNNER_TEMP/avalon-sftp-venv"
+          "$RUNNER_TEMP/avalon-sftp-venv/bin/python" -m pip install --disable-pip-version-check 'paramiko==5.1.0'
+      - name: Compare and deploy allowlisted static files
+        env:
+          AVALON_DEPLOY_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+          AVALON_SFTP_HOST: ${{ secrets.AVALON_SFTP_HOST }}
+          AVALON_SFTP_PORT: ${{ secrets.AVALON_SFTP_PORT }}
+          AVALON_SFTP_USERNAME: ${{ secrets.AVALON_SFTP_USERNAME }}
+          AVALON_SFTP_PASSWORD: ${{ secrets.AVALON_SFTP_PASSWORD }}
+          AVALON_SFTP_REMOTE_DIR: ${{ secrets.AVALON_SFTP_REMOTE_DIR }}
+          AVALON_SFTP_HOST_KEY_SHA256: ${{ secrets.AVALON_SFTP_HOST_KEY_SHA256 }}
+          AVALON_SFTP_HOST_KEY_TYPE: ${{ secrets.AVALON_SFTP_HOST_KEY_TYPE }}
+        run: '"$RUNNER_TEMP/avalon-sftp-venv/bin/python" scripts/deploy_sftp.py'

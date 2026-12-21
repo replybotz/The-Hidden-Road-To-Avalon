@@ -17,7 +17,29 @@ No build, database, runtime package manager or separate media upload is needed. 
 
 Open the main site URL for the flat edition, append `Avalon-VR.html` for the VR edition, and append `roadmap.html` for the public roadmap. All links work relative to the installation directory, regardless of domain.
 
-Back up your existing files and then upload all six updated files. If your hosting caches the HTML, clear the site's cache after replacing them.
+Back up your existing files before deployment. On subsequent manual updates upload only modified files. If your hosting caches the HTML, clear the site's cache after replacing them.
+
+## Automated SFTP deployment (maintainers)
+
+The repository includes the **Deploy Avalon via SFTP** GitHub Actions workflow. It checks every regression suite first, compares remote file hashes, and stages and verifies only changed deployable files before an atomic replacement of each file. It never syncs the entire repository or deletes unrelated server files. It requires an existing Avalon installation and an SFTP server that supports POSIX overwrite-rename. A deployment is atomic per file, not across the entire site; rerunning after a partial failure converges to the verified main revision.
+
+One-time configuration: under repository **Settings → Secrets and variables → Actions**, add repository secrets as follows:
+
+| Secret | Value |
+|---|---|
+| `AVALON_SFTP_HOST` | SFTP hostname (not a URL) |
+| `AVALON_SFTP_USERNAME` | Dedicated, least-privilege SFTP account username |
+| `AVALON_SFTP_PASSWORD` | SFTP account password |
+| `AVALON_SFTP_REMOTE_DIR` | Exact absolute existing Avalon document root |
+| `AVALON_SFTP_HOST_KEY_SHA256` | Trusted server SSH host-key SHA256 fingerprint, including the SHA256: prefix |
+| `AVALON_SFTP_PORT` | Optional; defaults to 22 |
+| `AVALON_SFTP_HOST_KEY_TYPE` | Optional trusted host-key algorithm if the selected key differs (e.g. ssh-ed25519) |
+
+Confirm the fingerprint using your hosting provider or a previously verified SSH/SFTP connection, never an unverified first connection. The deployer verifies the server key **before sending the password**. Use a dedicated account restricted to the Avalon directory if possible; repository maintainers able to modify workflows should be trusted. Never commit credentials.
+
+Leave the repository variable `AVALON_DEPLOY_ENABLED` unset or false. Open **Actions → Deploy Avalon via SFTP → Run workflow**, choose main, and keep the dry-run checkbox checked. Inspect the successful comparison, then run the workflow again with dry-run unchecked to authorize the first upload. Once the live site has been verified and automatic deployment is desired, set `AVALON_DEPLOY_ENABLED` to `true` under repository Actions variables. Subsequent main merges deploy automatically after passing the regression tests. Disable the variable or revoke the SFTP account if automatic deployment should stop.
+
+GitHub-hosted runners must be able to reach the SFTP server. No production transfer is performed when automatic deployment is disabled and no manual upload run is authorized.
 
 ## Controls
 
@@ -41,6 +63,6 @@ The soundtrack, “Ode To Taranis” by Wolf Bishop, and the original artwork ar
 
 Run `node tests/guardian-regression.cjs` from the repository to check both game cores, creature-specific actions, committed attack directions, spell interruption, spawn spacing, randomized placement, and reachable objective routes across 20 deterministic layouts per level in each edition. No packages are required. These are simulated gameplay checks rather than human or headset playtests.
 
-Run `node tests/vr-comfort-regression.cjs` to verify comfort preferences, movement ramps, time scaling, turning and locomotion rig math in both builds.
+Run `node tests/vr-comfort-regression.cjs` to verify comfort preferences, movement ramps, time scaling, turning and locomotion rig math in both builds. The deployment logic has isolated tests: `python3 -m unittest discover -s tests -p 'test_deploy_sftp.py'`.
 
 Browser gameplay and transition checks do not substitute for testing on a physical Quest headset. Immersive VR remains experimental.
