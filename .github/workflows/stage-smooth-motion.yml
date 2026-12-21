@@ -1,0 +1,37 @@
+name: Stage smooth VR fix
+on:
+  push:
+    branches: ['staging/vr-smooth-motion']
+    paths: ['.staging/smooth-motion.patch']
+permissions:
+  contents: write
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Apply verified patch and test both editions
+        run: |
+          set -euo pipefail
+          test "$(git hash-object 'index.html')" = '59e08e588f5d3d6f1d304ea6b87548ddd7b3a18a'
+          test "$(git hash-object 'Avalon-VR.html')" = 'a8755e4452de0633db155f3b416fbbcbe9aa0871'
+          test "$(git hash-object 'roadmap.html')" = '846fd00f7833b7c24d43e8d7a2a7bb62ee5915b1'
+          test "$(git hash-object 'README.md')" = 'c1df3ff3189ef5a7f9ed50275bb76f71e8c968b5'
+          test "$(git hash-object 'AGENTS.md')" = 'd3dc3fb4ef332c5cb86d9192206c6366d22c55a7'
+          test ! -e 'tests/vr-smooth-regression.cjs'
+          git apply --check --unidiff-zero .staging/smooth-motion.patch
+          git apply --unidiff-zero .staging/smooth-motion.patch
+          test "$(git hash-object 'index.html')" = '55bd21d0471f62b3009d6859ddf94aca491e332b'
+          test "$(git hash-object 'Avalon-VR.html')" = '130cc1ce90643b14c8405c89046515b4389f448c'
+          test "$(git hash-object 'roadmap.html')" = '899133c278a8ade2f0bfb52f0facd1c1491d70b9'
+          test "$(git hash-object 'README.md')" = '5388652f5c4934d6635071c4ee8f39f443a56e82'
+          test "$(git hash-object 'AGENTS.md')" = 'bc0dc135fee770d2977989341b21d8ef61bfd8b7'
+          test "$(git hash-object 'tests/vr-smooth-regression.cjs')" = '17e397334594399d788d6668efd1cff59f758671'
+          for test in tests/*-regression.cjs; do node "$test"; done
+          python3 -m unittest discover -s tests -p test_deploy_sftp.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add 'index.html' 'Avalon-VR.html' 'roadmap.html' 'README.md' 'AGENTS.md' 'tests/vr-smooth-regression.cjs'
+          git rm .staging/smooth-motion.patch
+          git commit -m "Stage verified smooth VR motion update"
+          git push origin HEAD:staging/vr-smooth-motion
