@@ -23,7 +23,7 @@ Back up your existing files and then upload all six updated files. If your hosti
 
 Desktop: W/S or up/down to move, A/D or left/right to turn. M opens the map and Q opens spells. Use Pause to access the journal and settings. Mobile: swipe or use the on-screen movement buttons.
 
-Quest: use Play VR with a compatible headset. Left stick steps along the nearest corridor direction you face; right stick turns. X opens the map, Y opens the spell inventory, A (or right trigger) chooses/continues, B pauses or returns. In the Druid's shop, use the left stick to select, then A to purchase or continue. Settings offers snap and smooth movement and turning.
+Quest: use Play VR with a compatible headset. Left stick steps along the nearest corridor direction you face; right stick turns. X opens the map, Y opens the spell inventory, A (or right trigger) chooses/continues, B pauses or returns. In the Druid's shop, use the left stick to select, then A to purchase or continue. Settings → VR offers Comfortable (default snap movement and 30° turns), Balanced (gentler smooth movement and turning), Unrestricted (original smooth pace) or custom settings. Adjust movement pace, smooth turn speed, snap angle, peripheral vignette and VR graphics. The smooth movement pace scales the entire simulation, including guardians and spells, so slowing down does not give the guardians an advantage. Settings also work inside VR: use the left stick to scroll through the options, A or right stick to change, and B to return. Original saved snap/smooth choices are retained on migration with gentler speeds. Stop playing if you feel unwell; resume only after symptoms have resolved. Comfort settings cannot guarantee a symptom-free experience.
 
 Study the maze before moving. Guardians awaken on the first step. Find the key, reach the gate and recover the relic. You start with three lives and can carry up to three spells.
 
@@ -40,5 +40,7 @@ The soundtrack, “Ode To Taranis” by Wolf Bishop, and the original artwork ar
 ## Testing
 
 Run `node tests/guardian-regression.cjs` from the repository to check both game cores, creature-specific actions, committed attack directions, spell interruption, spawn spacing, randomized placement, and reachable objective routes across 20 deterministic layouts per level in each edition. No packages are required. These are simulated gameplay checks rather than human or headset playtests.
+
+Run `node tests/vr-comfort-regression.cjs` to verify comfort preferences, movement ramps, time scaling, turning and locomotion rig math in both builds.
 
 Browser gameplay and transition checks do not substitute for testing on a physical Quest headset. Immersive VR remains experimental.
