@@ -33,7 +33,7 @@ for(const file of ['index.html','Avalon-VR.html']){
  }
  `);
  assert(!/\brandom\s*\(/.test(part('const realmArt=','function dressStone')),'art must not use gameplay RNG');
- assert(src.includes("const detailed=!immersive||vrPrefs.quality==='High'"),'normal maps gated by VR quality');
+ assert(src.includes("const detailed=!vrStarting&&!graphicsLost&&(immersive?vrPresented&&vrPrefs.quality==='High':mode!=='intro')"),'normal maps gated by VR readiness and quality');
  assert(src.includes('releaseRealmNormals();\n for(let n'),'normal texture lifecycle on rebuild');
  console.log('PASS '+file+': ten unique profiles/motifs, clear corridors, deterministic art, correct orientations, safe ceiling heights and VR quality gating');
 }

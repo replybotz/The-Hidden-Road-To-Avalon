@@ -300,13 +300,26 @@ function soundInit(){
    return {pan,filter,gain,next:0}
   });
   mix=out;applyLevels();
-  const soundtrackContext=ac;
-  const soundtrackBytes=Uint8Array.from(atob(document.getElementById('taranis-track').textContent.trim()),c=>c.charCodeAt(0));
-  soundtrackContext.decodeAudioData(soundtrackBytes.buffer).then(buffer=>{
-   if(mix!==out)return;
-   out.trackBuffer=buffer;syncTaranis();
-  }).catch(()=>{ $('#mixhelp').textContent='Background music could not be decoded.'; });
+  // Decoding the embedded track is asynchronous; yield between base64 chunks so
+  // startup and the first headset frames remain responsive.
+  setTimeout(()=>loadSoundtrack(out,ac),0);
  }catch(err){mix=null;$('#mixhelp').textContent='Audio unavailable in this browser.'}
+}
+async function loadSoundtrack(out,context){
+ try{
+  const enc=document.getElementById('taranis-track').textContent.trim(),pad=enc.endsWith('==')?2:enc.endsWith('=')?1:0;
+  const bytes=new Uint8Array(enc.length/4*3-pad);let offset=0;
+  for(let i=0;i<enc.length;i+=262144){
+   const raw=atob(enc.slice(i,i+262144));for(let j=0;j<raw.length;j++)bytes[offset++]=raw.charCodeAt(j);
+   if(mix!==out)return;
+   if(i+262144<enc.length)await xrDelay(0)
+  }
+  const buffer=await context.decodeAudioData(bytes.buffer);
+  if(mix!==out)return;out.trackBuffer=buffer;syncTaranis()
+ }catch(e){if(mix===out)$('#mixhelp').textContent='Background music could not be decoded.'}
+}
+function unlockAudio(){
+ try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{})}catch{}
 }
 function shape(bus,delay,duration,amplitude,attack,pan){
  let t=ac.currentTime+delay,g=ac.createGain();
@@ -786,7 +799,7 @@ function start(){if(!ready)return;
  if(immersive&&mode!=='paused'){rigState=null;lastMapPaint=-Infinity}resetVRMotion();
  soundInit();
  if(mode==='dead'||mode==='won'){level=1;lives=3;gold=0;bag=[];setup()}else if(mode==='retry'){resetLife()}else if(mode==='next'){level++;setup()}
- mode='play';if(!started)study();$('aside').hidden=true;$('#pause').textContent='Pause';stamp=performance.now();listen();chime('enter')
+ mode='play';if(!immersive)applyQuality();if(!started)study();$('aside').hidden=true;$('#pause').textContent='Pause';stamp=performance.now();listen();chime('enter')
 }
 function pause(){if(mode==='play'){let pictures=$('#portraits').children;for(let i=0;i<5;i++)pictures[i].hidden=!(ledger.seen&(1<<i))||!foes.some(m=>m.type===i);modal('paused',realms[level-1][0].toUpperCase(),'Paused','','Resume')}else if(mode==='paused')start()}
 function die(s){
@@ -840,7 +853,10 @@ function fuse(p){
  for(let ms of by.values())if(ms.length>1){let a=A.Mesh.MergeMeshes(ms,true,true);a.freezeWorldMatrix()}
 }
 function load3D(){
- engine=new A.Engine(cv,true,{preserveDrawingBuffer:false,stencil:false,adaptToDeviceRatio:false});
+ const xrCapable=isSecureContext&&!!navigator.xr;
+ engine=new A.Engine(cv,true,{preserveDrawingBuffer:false,stencil:false,adaptToDeviceRatio:false,xrCompatible:xrCapable,powerPreference:xrCapable?'default':'high-performance'});
+ engine.onContextLostObservable.add(()=>{graphicsLost=true;graphicsEpoch++;if(vrStarting)vrStatus('Graphics context changed. Recovering…')});
+ engine.onContextRestoredObservable.add(()=>{graphicsLost=false;if(vrStarting)vrStatus('Graphics restored. Finishing VR setup…')});
  for(let i=0;i<4;i++){
  let tile=document.createElement('canvas');tile.width=tile.height=512;
  tile.getContext('2d').drawImage(rock,2+627*(i%2),2+627*(i>>1),622,622,0,0,512,512);
@@ -941,7 +957,7 @@ const realmArt=[
  {style:'burial crypt',profile:[1.28,1.39,1.52,1.61,1.61,1.52,1.39,1.28],roof:'#928278',rib:'#7b6756',accent:'#ad9981',sky:'#c7ac9b',sun:'#ffc28b',ambient:.14,fill:.09,motif:'shield',rim:.16},
  {style:'Avalon threshold',profile:[1.27,1.48,1.56,1.69,1.69,1.56,1.48,1.27],roof:'#91a8c6',rib:'#9db1c9',accent:'#bbad7f',sky:'#a9c9ef',sun:'#ffeaca',ambient:.15,fill:.09,motif:'apple',rim:.16}
 ];
-let realmNormals=[];
+let realmNormals=[],realmNormalFailed=false;
 function artHash(i,s=0){
  let x=Math.imul(i+17,0x45d9f3b)^Math.imul(level+31,0x27d4eb2d)^Math.imul(s+11,0x119de1f3);
  x=Math.imul(x^(x>>>16),0x45d9f3b);return ((x^(x>>>16))>>>0)/4294967296
@@ -960,14 +976,22 @@ function normalTexture(name,source,strength){
  t.wrapU=t.wrapV=A.Texture.WRAP_ADDRESSMODE;t.update();return t
 }
 function setRealmQuality(){
- const detailed=!immersive||vrPrefs.quality==='High';
+ const detailed=!vrStarting&&!graphicsLost&&(immersive?vrPresented&&vrPrefs.quality==='High':mode!=='intro');
+ if(detailed&&!realmNormals.length&&!realmNormalFailed&&mats?.face&&mats?.floor){
+  try{
+   for(const [name,tile,strength] of [['face',4,4.8],['floor',5,3.2]]){
+    const m=mats[name],t=normalTexture(name+' relief',tiles[tile],strength);
+    t.uScale=m.diffuseTexture.uScale;t.vScale=m.diffuseTexture.vScale;t.level=.82;realmNormals.push([m,t])
+   }
+  }catch(e){releaseRealmNormals();realmNormalFailed=true;console.warn('Optional surface relief unavailable',e)}
+ }
  for(const [material,texture] of realmNormals){
   const chosen=detailed?texture:null;if(material.bumpTexture!==chosen)material.bumpTexture=chosen
  }
 }
 function releaseRealmNormals(){
  for(const [material,texture] of realmNormals){material.bumpTexture=null;texture.dispose()}
- realmNormals=[]
+ realmNormals=[];realmNormalFailed=false
 }
 function realmStone(sky,sun){
  const art=realmArt[level-1];
@@ -979,10 +1003,6 @@ function realmStone(sky,sun){
  texture('vaultTrim',2,art.accent,1,1);
  if(level===6)texture('rootBark',4,'#836347',1,2.2);
  for(const name of ['vaultRoof','vaultRib','vaultTrim'])mats[name].backFaceCulling=false;
- for(const [name,tile,strength] of [['face',4,4.8],['floor',5,3.2]]){
-  const m=mats[name],t=normalTexture(name+' relief',tiles[tile],strength);
-  t.uScale=m.diffuseTexture.uScale;t.vScale=m.diffuseTexture.vScale;t.level=.82;realmNormals.push([m,t])
- }
  setRealmQuality();
 }
 // Batch arches without a mesh per voussoir. The vertex budget is bounded by
@@ -1493,7 +1513,7 @@ $('#full').onclick=async()=>{
 };
 document.onfullscreenchange=display;
 window.onblur=()=>{if(busy)return;stop();if(mode==='play')pause()};
-document.onvisibilitychange=()=>{if(document.hidden){if(mode==='play')pause();if(ac)ac.suspend().catch(()=>{})}else if(ac)ac.resume().catch(()=>{})};
+document.onvisibilitychange=()=>{if(busy||immersive)return;if(document.hidden){if(mode==='play')pause();if(ac)ac.suspend().catch(()=>{})}else if(ac)ac.resume().catch(()=>{})};
 new ResizeObserver(resize).observe(area);
 const book=$('#book'),paper=$('#paper'),ledgerKey='vr_hidden-road-journal-1';
 const ledger={relics:0,seen:0,deaths:0,clears:0,coins:0,meetings:0,wins:0};
@@ -1696,13 +1716,77 @@ function comfortRig(state,local,localYaw,worldX,worldZ,yaw){
 }
 let vrPrefs=normalizeComfort(null);try{vrPrefs=normalizeComfort(JSON.parse(localStorage.getItem("avalonVRPrefs")||"null"))}catch{}
 let menuChoice=0,settingsOpen=false,quitConfirm=false,vrTime=0,menuReturn="intro";
+let graphicsLost=false,graphicsEpoch=0,vrStarting=false,vrPresented=false,xrTarget=null,vrAttempt=0;
 let xr,immersive=false,board,canvasVR,vrRoot,vignetteMesh,rigState=null,vrTurnVelocity=0,vignetteAlpha=0,lastVignetteTime=0,lastMapPaint=-Infinity,viewMap=false,choice=0,latched={},lastPaint=0,prior='',busy=false;
 const launch=$('#vr'),info=$('#copy');
+function vrStatus(message){$('#vrAvailability').textContent=message}
+// Wait for both the browser's WebGL context and Babylon's rebuilt resources.
+// A compatibility switch can briefly lose the context while an XR session is granted.
+function xrDelay(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
+async function waitXRGraphics(gl,engineReady,sessionEnded,deadline,now=()=>performance.now(),sleep=xrDelay){
+ while(gl.isContextLost()||!engineReady()){
+  if(sessionEnded())throw Error('The headset closed the VR session while graphics were recovering.');
+  if(now()>=deadline)throw Error('WebGL did not recover. Close this tab, reopen the game in Quest Browser, and try again.');
+  await sleep(45)
+ }
+ if(sessionEnded())throw Error('The headset closed the VR session.');
+}
+// Run the compatibility negotiation only after permission has created the session.
+// Retry the SAME session after a context loss; never silently request a second session.
+async function xrCompatibleWithin(gl,deadline,now){
+ if(typeof gl.makeXRCompatible!=='function')return;
+ let timer;
+ try{
+  await Promise.race([Promise.resolve().then(()=>gl.makeXRCompatible()),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Headset graphics compatibility timed out. Select Play VR to retry.')),Math.max(0,deadline-now()))})])
+ }finally{clearTimeout(timer)}
+}
+async function recoverXRLayer(gl,session,options,hooks={}){
+ const now=hooks.now||(()=>performance.now()),sleep=hooks.sleep||xrDelay,ready=hooks.ready||(()=>true),epoch=hooks.epoch||(()=>0);
+ const layer=hooks.layer||((s,g,o)=>new XRWebGLLayer(s,g,o));
+ const status=hooks.status||(()=>{}),deadline=now()+15000;
+ let ended=false,last;
+ const onEnd=()=>{ended=true};
+ session.addEventListener('end',onEnd,{once:true});
+ try{
+  for(let attempt=0;attempt<3;attempt++){
+   await waitXRGraphics(gl,ready,()=>ended,deadline,now,sleep);
+   const before=epoch();
+   status(attempt?'Graphics restored. Reconnecting to headset…':'Preparing headset graphics…');
+   try{
+    await xrCompatibleWithin(gl,deadline,now);
+    // Compatibility may resolve before Babylon has finished reloading the GPU resources.
+    await waitXRGraphics(gl,ready,()=>ended,deadline,now,sleep);
+    return layer(session,gl,options)
+   }catch(e){
+    last=e;
+    const lost=gl.isContextLost()||!ready()||before!==epoch()||/context lost|lost webgl|context is lost/i.test(String(e?.message||e));
+    if(ended||!lost||attempt===2)throw e;
+    status('Graphics context changed. Waiting for recovery…');
+    await waitXRGraphics(gl,ready,()=>ended,deadline,now,sleep);
+    // Allow restore handlers to finish and avoid racing a just-queued loss event.
+    await sleep(90)
+   }
+  }
+  throw last||Error('Could not initialize headset graphics.');
+ }finally{session.removeEventListener('end',onEnd)}
+}
+function xrRenderTarget(){
+ const gl=cv.getContext('webgl2')||cv.getContext('webgl');
+ if(!gl)throw Error('No WebGL rendering context is available.');
+ const q=vrPrefs.quality,opts={alpha:true,depth:true,stencil:false,antialias:q!=='Performance',framebufferScaleFactor:q==='Performance'?.8:q==='Balanced'?.9:1};
+ return {canvasContext:gl,xrLayer:null,dispose(){this.xrLayer=null},
+  async initializeXRLayerAsync(session){
+   this.xrLayer=await recoverXRLayer(gl,session,opts,{ready:()=>!graphicsLost,epoch:()=>graphicsEpoch,status:vrStatus});
+   return this.xrLayer
+  }
+ }
+}
+
 const audioOptions=[['Music','music'],['Effects','effects'],['Ambience','ambient'],['Heartbeat','pulse']];
 function savePrefs(){try{localStorage.setItem('avalonVRPrefs',JSON.stringify(vrPrefs))}catch{}}
 function applyQuality(){
- setRealmQuality();
- if(immersive&&xr.sessionManager.fixedFoveation!==null)xr.sessionManager.fixedFoveation={Performance:.65,Balanced:.35,High:0}[vrPrefs.quality]
+ try{setRealmQuality()}catch(e){console.warn('Optional surface detail unavailable',e)}
+ try{if(immersive&&xr.sessionManager.fixedFoveation!==null)xr.sessionManager.fixedFoveation={Performance:.65,Balanced:.35,High:0}[vrPrefs.quality]}catch(e){console.warn('Optional foveation unavailable',e)}
 }
 function resetVRMotion(){vrTurnVelocity=0;vrTime=0;vignetteAlpha=0;if(vignetteMesh)vignetteMesh.setEnabled(false)}
 function updateComfort(key,val){
@@ -1748,7 +1832,9 @@ $('#vrQuit').onclick=()=>{if(confirm('Return to main menu? Current run will be l
 async function initVR(){
  engine.runRenderLoop(()=>loop(performance.now()));
  try{
- if(!isSecureContext||!navigator.xr||!await navigator.xr.isSessionSupported('immersive-vr'))throw Error('Open this page over HTTPS in Quest Browser to enter VR.');
+ if(!isSecureContext)throw Error('VR requires HTTPS.');
+ if(!navigator.xr)throw Error('This browser does not expose WebXR.');
+ if(!await navigator.xr.isSessionSupported('immersive-vr'))throw Error('No immersive VR headset is available.');
  xr=await A.WebXRExperienceHelper.CreateAsync(scene);
  xr.sessionManager.worldScalingFactor=.44;
  xr.camera.minZ=.02;xr.camera.maxZ=65;
@@ -1767,24 +1853,42 @@ async function initVR(){
  canvasVR.hasAlpha=true;m.diffuseTexture=canvasVR;m.useAlphaFromDiffuseTexture=true;m.disableLighting=true;m.emissiveTexture=canvasVR;m.emissiveColor=C.White();m.backFaceCulling=false;
  board.setEnabled(false);
  xr.sessionManager.onXRSessionEnded.add(()=>{
- immersive=busy=false;board.setEnabled(false);hand.setEnabled(true);clearInput();rigState=null;resetVRMotion();vrRoot.position.setAll(0);vrRoot.rotation.setAll(0);setRealmQuality();
- if(mode==='play')pause();launch.disabled=false;resize()
+ const wasStarting=vrStarting||!vrPresented;
+ immersive=busy=vrStarting=vrPresented=false;vrAttempt++;xrTarget?.dispose();xrTarget=null;
+ board.setEnabled(false);hand.setEnabled(true);clearInput();rigState=null;resetVRMotion();vrRoot.position.setAll(0);vrRoot.rotation.setAll(0);
+ if(mode==='play')pause();launch.disabled=false;launch.textContent='Play VR';resize();applyQuality();
+ vrStatus(wasStarting?'VR session closed before the first frame. Check the headset and select Play VR to retry.':'')
  });
- launch.disabled=false;launch.textContent='Play VR';$('#vrAvailability').textContent='';
- }catch(e){launch.disabled=true;launch.textContent='Play VR';launch.title=e.message||String(e);$('#vrAvailability').textContent='Immersive VR unavailable. Use a compatible headset and browser over HTTPS, or choose Play Flat.'}
+ launch.disabled=false;launch.textContent='Play VR';vrStatus('');
+ }catch(e){launch.disabled=true;launch.textContent='Play VR';launch.title=e.message||String(e);vrStatus('VR unavailable: '+(e.message||e)+' Open over HTTPS in Quest Browser, or choose Play Flat.')}
 }
 launch.onclick=async()=>{
  if(!xr||busy)return;
- busy=true;launch.disabled=true;soundInit();clearInput();
+ const attempt=++vrAttempt;busy=vrStarting=true;vrPresented=false;launch.disabled=true;launch.textContent='Starting VR…';vrStatus('Waiting for headset permission…');
+ clearInput();unlockAudio();
  try{
- vrRoot.position.setAll(0);vrRoot.rotation.setAll(0);
- await xr.enterXRAsync('immersive-vr','local-floor');
- immersive=true;hand.setEnabled(false);rigState=null;resetVRMotion();applyQuality();viewMap=false;latched={};prior='';lastMapPaint=-Infinity;
- if(['intro','paused'].includes(mode))start();
- xr.sessionManager.session.addEventListener('visibilitychange',()=>{
- if(immersive&&xr.sessionManager.session.visibilityState!=='visible'&&mode==='play')pause()
- });
- }catch(e){busy=false;launch.disabled=false;info.textContent='Unable to enter VR. '+(e.message||e);if(xr.sessionManager.inXRSession)xr.exitXRAsync()}
+  applyQuality();vrRoot.position.setAll(0);vrRoot.rotation.setAll(0);
+  // Pass an explicit render target: the default one calls makeXRCompatible
+  // before the headset request and proceeds even when the context is lost.
+  xrTarget=xrRenderTarget();
+  await xr.enterXRAsync('immersive-vr','local-floor',xrTarget);
+  if(attempt!==vrAttempt)return;
+  immersive=true;hand.setEnabled(false);rigState=null;resetVRMotion();applyQuality();viewMap=false;latched={};prior='';lastMapPaint=-Infinity;
+  const session=xr.sessionManager.session;
+  session.addEventListener('visibilitychange',()=>{
+   if(immersive&&session.visibilityState!=='visible'&&mode==='play')pause();
+  });
+  if(['intro','paused'].includes(mode))start();
+  vrStatus('Waiting for the first headset frame…');
+ }catch(e){
+  console.warn('VR startup failed',e);
+  try{if(xr.sessionManager.inXRSession)await xr.exitXRAsync()}catch(exitError){console.warn('VR cleanup failed',exitError)}
+  immersive=busy=vrStarting=vrPresented=false;xrTarget?.dispose();xrTarget=null;
+  hand.setEnabled(true);board.setEnabled(false);rigState=null;resetVRMotion();
+  if(mode==='play')pause();launch.disabled=false;launch.textContent='Play VR';applyQuality();
+  const message=e?.message||String(e);
+  vrStatus('VR could not start: '+message+(graphicsLost?' Graphics are recovering; wait and retry.':' Select Play VR to retry.'));
+ }
 };
 function edge(k,n){
  if(Math.abs(n)<.32)latched[k]=false;
@@ -2007,8 +2111,14 @@ document.getElementById('howButton').onclick=()=>{if(mode==='play')pause();clear
 document.getElementById('mainHow').onclick=()=>document.getElementById('howButton').click();
 document.getElementById('closeHow').onclick=()=>helpDialog.close();
 
-setup();resize();Promise.all([atlas.decode(),rock.decode(),facades.decode(),surfaces.decode(),lands.decode(),gifts.decode(),interludeMerchant.decode()]).then(prepare).catch(e=>{console.error(e);$('#copy').textContent='3D graphics failed to start. Open this file in a browser with WebGL 2 enabled.'});
-function loop(t){if(immersive&&xr.sessionManager.currentFrame){if(!rigState)track();pads()}
+setup();resize();Promise.all([atlas.decode(),rock.decode(),facades.decode(),surfaces.decode(),lands.decode(),gifts.decode(),interludeMerchant.decode()]).then(prepare).catch(e=>{console.error(e);$('#copy').textContent='3D graphics failed to start: '+(e?.message||e)+'. Open this file in a browser with WebGL enabled.';vrStatus('Graphics initialization failed. Refresh the page to retry.');$('#enter').disabled=launch.disabled=true});
+function loop(t){
+ if(graphicsLost){stamp=t;return}
+ const first=immersive&&!vrPresented&&!!xr.sessionManager.currentFrame;
+ if(immersive){
+  if(!xr.sessionManager.currentFrame){stamp=t;return}
+  if(!rigState)track();pads()
+ }
  if(mode==='play'){
  let elapsed=Math.max(0,t-stamp);
 
@@ -2018,6 +2128,7 @@ function loop(t){if(immersive&&xr.sessionManager.currentFrame){if(!rigState)trac
   else if(t>until)$('footer').textContent=key?'Find the key. Avoid the beasts.':'Gate open. Escape or risk another chest.'
  }
  stamp=t;if(immersive||!film.open&&!book.open&&!arsenal.open){soundFrame();draw(clock)}
+ if(first&&immersive){vrPresented=true;vrStarting=false;vrStatus('');launch.textContent='Play VR';setTimeout(()=>{if(immersive&&vrPresented)applyQuality()},700)}
 }
 </script><!-- Babylon.js license and notices
 # Apache License 2.0 (Apache)
